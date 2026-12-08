@@ -32,8 +32,121 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; background: #222831; color: #DFD0B8; font-family: Manrope, sans-serif; }
     button, input { font: inherit; }
-    .grain { background-image: radial-gradient(rgba(223,208,184,.13) .55px, transparent .55px); background-size: 5px 5px; }
-    .hero-glow { background: radial-gradient(ellipse at 68% 48%, rgba(223,208,184,.13), transparent 42%); }
+    .landing-hero {
+      min-height: 670px;
+      overflow: hidden;
+      border: 1px solid rgba(223,208,184,.28);
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(232,216,181,.07), transparent 42%),
+        radial-gradient(ellipse at 50% 50%, rgba(0,240,255,.08), transparent 62%),
+        #171d25;
+      box-shadow: inset 0 0 80px rgba(0,240,255,.035), 0 28px 80px rgba(0,0,0,.22);
+    }
+    .landing-hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: radial-gradient(rgba(223,208,184,.12) .55px, transparent .55px);
+      background-size: 6px 6px;
+      content: "";
+      opacity: .35;
+      pointer-events: none;
+    }
+    .hero-wordmark {
+      position: absolute;
+      z-index: 1;
+      right: 12px;
+      left: 12px;
+      overflow: hidden;
+      text-align: center;
+      text-transform: lowercase;
+      white-space: nowrap;
+      font-weight: 800;
+      line-height: .88;
+      letter-spacing: -.075em;
+      pointer-events: none;
+    }
+    .hero-wordmark-solid {
+      top: 9%;
+      color: #DFD0B8;
+      font-size: clamp(3.2rem, 15.5vw, 13rem);
+      text-shadow: 0 0 32px rgba(250,204,21,.12);
+    }
+    .hero-wordmark-outline {
+      top: 32%;
+      color: transparent;
+      font-size: clamp(3rem, 13.8vw, 11.5rem);
+      -webkit-text-stroke: 1.5px rgba(232,216,181,.68);
+    }
+    .hero-headphone-stage {
+      position: absolute;
+      z-index: 2;
+      top: 11%;
+      left: 50%;
+      width: clamp(300px, 38vw, 450px);
+      aspect-ratio: 520 / 580;
+      transform: translateX(-50%);
+      perspective: 1000px;
+      pointer-events: auto;
+    }
+    .hero-headphones {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 24px 26px rgba(0,0,0,.42)) drop-shadow(0 0 14px rgba(0,240,255,.08));
+      transform-style: preserve-3d;
+      animation: headphones-clockwise 14s linear infinite;
+    }
+    .hero-headphone-stage:hover .hero-headphones { animation-play-state: paused; }
+    @keyframes headphones-clockwise {
+      from { transform: perspective(1000px) rotateY(0deg); }
+      to { transform: perspective(1000px) rotateY(360deg); }
+    }
+    .hero-lightning-overlay {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hero-lightning-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: .14;
+    }
+    .hero-bolt-cyan {
+      stroke: #00f0ff;
+      filter: drop-shadow(0 0 7px rgba(0,240,255,.65));
+      animation: hero-electric-flicker 6s ease-in-out 1.5s infinite;
+    }
+    .hero-bolt-amber {
+      stroke: #facc15;
+      filter: drop-shadow(0 0 7px rgba(250,204,21,.6));
+      animation: hero-electric-flicker 8s ease-in-out infinite;
+    }
+    @keyframes hero-electric-flicker {
+      0%, 68%, 72%, 100% { opacity: .14; }
+      69%, 70% { opacity: .7; }
+      71% { opacity: .26; }
+    }
+    .hero-content {
+      position: absolute;
+      z-index: 3;
+      right: clamp(24px, 6vw, 80px);
+      bottom: clamp(26px, 4vw, 46px);
+      left: clamp(24px, 6vw, 80px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .hero-product-copy { max-width: 430px; }
+    .hero-actions { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
     .product-image { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
     .product-card:hover .product-image { transform: scale(1.055); }
     .drawer-surface { transition: transform .3s cubic-bezier(.2,.7,.2,1); }
@@ -61,6 +174,32 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       .search-electricity { display: none; }
+      .hero-headphones { animation: none !important; }
+      .hero-lightning-path { display: none; }
+    }
+    @media (max-width: 639px) {
+      .landing-hero { min-height: 650px; }
+      .hero-wordmark { right: 4px; left: 4px; }
+      .hero-wordmark-solid { top: 11%; font-size: clamp(3.15rem, 15vw, 5.2rem); }
+      .hero-wordmark-outline { top: 28%; font-size: clamp(3rem, 13.5vw, 4.8rem); }
+      .hero-headphone-stage { top: 19%; width: min(70vw, 300px); }
+      .hero-content {
+        right: 22px;
+        bottom: 24px;
+        left: 22px;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .hero-product-copy { max-width: 100%; }
+      .hero-actions { width: 100%; gap: 10px; }
+      .hero-actions button { min-width: 0; flex: 1; justify-content: center; padding-right: 12px; padding-left: 12px; }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .landing-hero { min-height: 700px; }
+      .hero-headphone-stage { top: 14%; width: min(48vw, 420px); }
+      .hero-wordmark-solid { top: 12%; }
+      .hero-wordmark-outline { top: 34%; }
     }
   </style>
 </head>
@@ -133,42 +272,95 @@
 
   <main>
     <section class="mx-auto max-w-[1440px] px-5 pb-12 pt-6 sm:px-8 sm:pb-16 sm:pt-8">
-      <div class="hero-glow relative isolate min-h-[410px] overflow-hidden rounded-[26px] border border-white/[.08] bg-panel sm:min-h-[470px] lg:min-h-[510px]">
-        <div class="grain absolute inset-0 -z-10 opacity-[.14]"></div>
-        <div class="relative z-10 flex min-h-[410px] items-center px-7 py-12 sm:min-h-[470px] sm:px-12 lg:min-h-[510px] lg:px-[7.5%]">
-          <div class="max-w-[530px]">
-            <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-sand/25 bg-sand/[.08] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-sand">
-              <span class="h-1.5 w-1.5 rounded-full bg-sand"></span> Your everyday, upgraded
-            </div>
-            <h1 class="max-w-[510px] text-[42px] font-extrabold leading-[1.03] tracking-[-.065em] sm:text-[58px] lg:text-[60px]">A little more <span class="text-sand">wow.</span><br>Every single day.</h1>
-            <p class="mt-5 max-w-[390px] text-[13px] leading-6 text-white/55 sm:text-[14px]">Good tech should feel good. Find your next everyday essential, picked for the way India lives.</p>
-            <div class="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#shop" class="inline-flex h-12 items-center gap-3 rounded-xl bg-sand px-5 text-[12px] font-extrabold text-ink transition hover:bg-[#e8dcc5]">
-                Explore the collection
-                <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-              <span class="px-2 text-[11px] font-semibold text-white/40">Free delivery over ₹999</span>
-            </div>
-            <div class="mt-9 flex items-center gap-3 text-[10px] font-semibold text-white/50">
-              <div class="flex -space-x-2">
-                <span class="grid h-7 w-7 place-items-center rounded-full border-2 border-[#393E46] bg-[#948979] text-[9px] text-ink">A</span>
-                <span class="grid h-7 w-7 place-items-center rounded-full border-2 border-[#393E46] bg-sand text-[9px] text-ink">R</span>
-                <span class="grid h-7 w-7 place-items-center rounded-full border-2 border-[#393E46] bg-[#948979] text-[9px] text-ink">S</span>
-              </div>
-              <span><strong class="text-white">4.8/5</strong> from 12,000+ happy customers</span>
-            </div>
+      <div class="landing-hero relative isolate rounded-[26px]">
+        <div class="hero-wordmark hero-wordmark-solid" aria-hidden="true">immersive</div>
+        <div class="hero-wordmark hero-wordmark-outline" aria-hidden="true">comfort</div>
+        <svg class="hero-lightning-overlay" viewBox="0 0 1200 680" preserveAspectRatio="none" aria-hidden="true">
+          <path class="hero-lightning-path hero-bolt-cyan" stroke-width="2" d="m390 242-20 46h20l-32 62"/>
+          <path class="hero-lightning-path hero-bolt-amber" stroke-width="2.2" d="m820 236-21 49h22l-34 65"/>
+        </svg>
+        <div id="hero-headphone-stage" class="hero-headphone-stage">
+          <svg id="hero-headphones" class="hero-headphones" viewBox="0 0 520 580" role="img" aria-label="Studio One over-ear headphones">
+            <defs>
+              <linearGradient id="headphone-band-edge" x1="120" y1="50" x2="390" y2="300" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f6ebd0"/>
+                <stop offset=".48" stop-color="#927c55"/>
+                <stop offset="1" stop-color="#e8d8b5"/>
+              </linearGradient>
+              <linearGradient id="headphone-band-shell" x1="145" y1="95" x2="380" y2="285" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#424a53"/>
+                <stop offset=".48" stop-color="#171d25"/>
+                <stop offset="1" stop-color="#080c11"/>
+              </linearGradient>
+              <linearGradient id="headphone-cup-shell" x1="90" y1="270" x2="220" y2="450" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#454d56"/>
+                <stop offset=".3" stop-color="#20262e"/>
+                <stop offset=".72" stop-color="#090d12"/>
+                <stop offset="1" stop-color="#313840"/>
+              </linearGradient>
+              <linearGradient id="headphone-cup-front" x1="105" y1="290" x2="195" y2="430" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#20262e"/>
+                <stop offset=".5" stop-color="#090d12"/>
+                <stop offset="1" stop-color="#171d25"/>
+              </linearGradient>
+              <linearGradient id="headphone-cushion" x1="94" y1="300" x2="204" y2="430" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#58616b"/>
+                <stop offset=".25" stop-color="#242b33"/>
+                <stop offset=".72" stop-color="#070a0e"/>
+                <stop offset="1" stop-color="#363e47"/>
+              </linearGradient>
+              <linearGradient id="headphone-cyan" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#d5fbff"/>
+                <stop offset="1" stop-color="#00d9f5"/>
+              </linearGradient>
+            </defs>
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M137 292c-25-70-31-137-4-186C158 65 202 43 260 43s102 22 127 63c27 49 21 116-4 186" fill="none" stroke="url(#headphone-band-edge)" stroke-width="48"/>
+              <path d="M137 292c-25-70-31-137-4-186C158 65 202 43 260 43s102 22 127 63c27 49 21 116-4 186" fill="none" stroke="url(#headphone-band-shell)" stroke-width="37"/>
+              <path d="M143 268c-18-66-21-120 4-161 20-33 57-51 113-51s93 18 113 51c25 41 22 95 4 161" fill="none" stroke="#e8d8b5" stroke-opacity=".42" stroke-width="2"/>
+              <path d="M133 213v78m254-78v78" fill="none" stroke="url(#headphone-band-edge)" stroke-width="23"/>
+              <path d="M133 218v70m254-70v70" fill="none" stroke="#171d25" stroke-width="15"/>
+              <path d="M123 269h20v48h-20zm244 0h20v48h-20z" fill="#c8b487" stroke="#f0e2c3" stroke-width="2"/>
+              <path d="M132 274v37m245-37v37" fill="none" stroke="url(#headphone-cyan)" stroke-width="3" opacity=".8"/>
+              <g transform="rotate(-7 151 368)">
+                <path d="M119 246h48c32 0 55 25 55 58v122c0 35-24 60-58 60h-41c-33 0-57-25-57-60V304c0-33 21-58 53-58Z" fill="url(#headphone-cup-shell)" stroke="url(#headphone-band-edge)" stroke-width="5"/>
+                <path d="M121 261h44c23 0 40 18 40 43v129c0 28-17 43-42 43h-38c-25 0-42-17-42-44V304c0-26 14-43 38-43Z" fill="url(#headphone-cushion)" stroke="#0a0e13" stroke-width="5"/>
+                <path d="M118 281c-12 5-18 17-18 34v110c0 18 7 30 20 37" fill="none" stroke="#e8d8b5" stroke-opacity=".35" stroke-width="3"/>
+                <ellipse cx="145" cy="365" rx="36" ry="62" fill="url(#headphone-cup-front)" stroke="#d7c59a" stroke-opacity=".62" stroke-width="3"/>
+                <ellipse cx="145" cy="365" rx="26" ry="48" fill="none" stroke="#737c84" stroke-opacity=".48" stroke-width="2"/>
+                <path d="m151 329-19 35h17l-7 34 31-44h-18l8-25Z" fill="url(#headphone-band-edge)"/>
+                <circle cx="145" cy="365" r="3" fill="url(#headphone-cyan)"/>
+                <path d="M106 309v7m0 99v7" stroke="#00e2f5" stroke-opacity=".7" stroke-width="3"/>
+              </g>
+              <g transform="rotate(7 369 367)">
+                <path d="M353 246h43c33 0 57 25 57 58v122c0 35-24 60-58 60h-39c-34 0-58-25-58-60V304c0-33 22-58 55-58Z" fill="url(#headphone-cup-shell)" stroke="url(#headphone-band-edge)" stroke-width="5"/>
+                <path d="M356 262h38c24 0 42 17 42 43v127c0 28-17 44-42 44h-37c-26 0-43-17-43-44V305c0-26 16-43 42-43Z" fill="url(#headphone-cushion)" stroke="#090d12" stroke-width="5"/>
+                <path d="M392 275c19 7 27 21 27 42v108c0 17-7 30-20 38" fill="none" stroke="#e8d8b5" stroke-opacity=".3" stroke-width="3"/>
+                <ellipse cx="375" cy="365" rx="35" ry="61" fill="url(#headphone-cup-front)" stroke="#d7c59a" stroke-opacity=".55" stroke-width="3"/>
+                <ellipse cx="375" cy="365" rx="25" ry="47" fill="none" stroke="#737c84" stroke-opacity=".42" stroke-width="2"/>
+                <path d="m380 330-18 34h17l-7 33 30-43h-18l8-24Z" fill="url(#headphone-cyan)" opacity=".8"/>
+                <path d="M414 310v7m0 98v7" stroke="#f2d89a" stroke-opacity=".72" stroke-width="3"/>
+              </g>
+              <path d="M178 258c18 10 34 27 41 49m123-49c-18 10-34 27-41 49" fill="none" stroke="#e8d8b5" stroke-opacity=".3" stroke-width="4"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-content">
+          <div class="hero-product-copy">
+            <p class="mb-2 text-[9px] font-extrabold uppercase tracking-[.2em] text-cyan-200">Electros · Studio series</p>
+            <h1 id="hero-product-name" class="text-[28px] font-extrabold tracking-[-.055em] text-sand sm:text-[34px]">Studio One</h1>
+            <p id="hero-product-description" class="mt-2 max-w-[390px] text-[12px] leading-5 text-white/60 sm:text-[13px]">Wireless · Hi-res audio · ANC</p>
           </div>
-          <div class="absolute -right-[18%] top-1/2 hidden h-[500px] w-[66%] -translate-y-1/2 lg:-right-[18%] lg:block lg:h-[580px] lg:w-[58%]">
-            <div class="absolute inset-0 rounded-full bg-sand/[.055] blur-3xl"></div>
-            <img src="https://images.pexels.com/photos/9142237/pexels-photo-9142237.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="White smartwatch photographed on a clean background" class="absolute inset-0 h-full w-full object-cover object-center opacity-90 mix-blend-screen" fetchpriority="high" onerror="this.onerror=null;this.src=PRODUCT_IMAGE_FALLBACK">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#393E46] via-[#393E46]/15 to-transparent"></div>
-            <div class="absolute bottom-[17%] left-[12%] rounded-2xl border border-white/15 bg-ink/75 px-4 py-3 shadow-2xl backdrop-blur-md">
-              <p class="text-[9px] font-bold uppercase tracking-[.15em] text-sand">New drop</p>
-              <p class="mt-1 text-[13px] font-extrabold">Pulse Pro Watch</p>
-              <p class="mt-0.5 text-[11px] text-white/55">From ₹3,499</p>
-            </div>
+          <div class="hero-actions">
+            <button id="hero-add-to-cart" type="button" class="inline-flex h-12 items-center gap-3 rounded-full bg-sand px-6 text-[11px] font-extrabold text-ink transition hover:bg-[#e8dcc5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-sand">
+              Add to cart
+              <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="hero-read-more" type="button" class="inline-flex h-12 items-center gap-3 rounded-full border border-sand/40 bg-white/[.025] px-6 text-[11px] font-bold text-sand transition hover:border-cyan-200/60 hover:bg-cyan-200/[.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cyan-200">
+              Read more
+              <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
-          <div class="absolute bottom-5 right-6 text-[9px] font-bold uppercase tracking-[.22em] text-white/30 md:hidden">Tech that gets you.</div>
         </div>
       </div>
     </section>
@@ -355,6 +547,8 @@
     const grid = document.getElementById("product-grid");
     const emptyState = document.getElementById("empty-state");
     const categoryFilters = document.getElementById("category-filters");
+    const heroProduct = products.find((product) => product.name === "Studio One");
+    if (!heroProduct) throw new Error("The landing page headphone product is missing from the catalog.");
     const quickViewModal = document.getElementById("quick-view-modal");
     const cartOverlay = document.getElementById("cart-overlay");
     const cartDrawer = document.getElementById("cart-drawer");
@@ -1103,6 +1297,12 @@
 
     cartItems = loadCart();
     renderCart();
+
+    document.getElementById("hero-product-name").textContent = heroProduct.name;
+    document.getElementById("hero-product-description").textContent = heroProduct.description;
+    document.getElementById("hero-add-to-cart").addEventListener("click", () => addToCart(heroProduct.name));
+    const heroReadMore = document.getElementById("hero-read-more");
+    heroReadMore.addEventListener("click", () => openQuickView(heroProduct.name, heroReadMore));
 
     const loginLink = document.getElementById("login-button");
     const logoutButton = document.getElementById("logout-button");
