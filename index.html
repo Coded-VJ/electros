@@ -79,8 +79,16 @@
           <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="#" aria-label="Home" title="Home">
             <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7M5.5 8.5V20h13V8.5M9.5 20v-6h5v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="#shop" aria-label="Top picks" title="Top picks">
-            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="#shop" aria-label="Top picks" title="Top picks" data-nav-filter="Top picks">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true">
+              <defs>
+                <mask id="top-picks-bolt-cutout">
+                  <rect width="24" height="24" fill="white"/>
+                  <path d="m13.6 5.8-4.8 6.3h3.3l-1 6.1 5.1-6.7h-3.4l.8-5.7Z" fill="black"/>
+                </mask>
+              </defs>
+              <path d="M12 21.1 4.5 14C.4 10.1 2.5 3 7.1 3c2 0 3.8 1 4.9 2.6C13.1 4 14.9 3 16.9 3c4.6 0 6.7 7.1 2.6 11L12 21.1Z" fill="currentColor" mask="url(#top-picks-bolt-cutout)"/>
+            </svg>
           </a>
           <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="support.html" aria-label="Support" title="Support">
             <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 2h-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -353,6 +361,15 @@
     let filterButtons = [];
     const searchInputs = [document.getElementById("search-input"), document.getElementById("search-input-mobile")];
     let activeCategory = "All";
+    const topPickCount = Math.max(1, Math.round(products.length / 5));
+    const topPicks = [...products]
+      .sort((left, right) =>
+        right.rating - left.rating ||
+        right.reviews - left.reviews ||
+        (left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
+      )
+      .slice(0, topPickCount);
+    const topPickIds = new Set(topPicks.map((product) => product.id));
     let cartItems = [];
     let wishlistIds = [];
     let productReviews = [];
@@ -373,12 +390,14 @@
 
     function renderFilters() {
       const categories = [...new Set(products.map((product) => product.category))];
-      const options = ["All", ...categories];
+      const options = ["All", "Top picks", ...categories];
       categoryFilters.innerHTML = options.map((category) => {
         const selected = activeCategory === category;
         const count = category === "All"
           ? products.length
-          : products.filter((product) => product.category === category).length;
+          : category === "Top picks"
+            ? topPicks.length
+            : products.filter((product) => product.category === category).length;
         const label = category === "All" ? "All products" : category;
         return `<button class="filter-button rounded-full border border-white/15 px-4 py-2 text-[11px] font-bold transition ${selected ? "filter-active" : "text-white/65 hover:border-white/40 hover:text-white"}" data-category="${category}" type="button" aria-pressed="${selected}">${label}<span class="ml-1 opacity-65">${String(count).padStart(2, "0")}</span></button>`;
       }).join("");
@@ -425,7 +444,10 @@
     function renderProducts() {
       const query = searchInputs.find((input) => input.value)?.value.trim().toLowerCase() || "";
       const visibleProducts = products.filter((product) => {
-        const categoryMatches = activeCategory === "All" || product.category === activeCategory;
+        const categoryMatches = activeCategory === "All" ||
+          (activeCategory === "Top picks"
+            ? topPickIds.has(product.id)
+            : product.category === activeCategory);
         const queryMatches = `${product.name} ${product.category} ${product.description}`.toLowerCase().includes(query);
         return categoryMatches && queryMatches;
       });
