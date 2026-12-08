@@ -47,8 +47,20 @@
     .swatch-selected { outline: 2px solid #DFD0B8; outline-offset: 2px; }
     .scrollbar-hide { scrollbar-width: none; }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .search-electricity { transition: opacity .2s ease; }
+    .search-field:focus-within .search-electricity,
+    .search-field.has-query .search-electricity { opacity: 0; }
+    .search-lightning-bolt { fill: none; stroke: #DFD0B8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(223,208,184,.45)); opacity: 0; }
+    .search-bolt-one { animation: lightning-flash 6s ease-in-out infinite; }
+    .search-bolt-two { animation: lightning-flash 8s ease-in-out 2.4s infinite; }
+    @keyframes lightning-flash {
+      0%, 34%, 39%, 100% { opacity: 0; }
+      35%, 37% { opacity: .48; }
+      36%, 38% { opacity: .12; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .search-electricity { display: none; }
     }
   </style>
 </head>
@@ -63,25 +75,28 @@
           <span class="text-xl font-extrabold tracking-[-.07em]">electros<span class="text-sand">.</span></span>
         </a>
 
-        <nav class="hidden items-center gap-6 pl-7 text-[13px] font-semibold text-white/65 lg:flex" aria-label="Main navigation">
-          <a class="transition hover:text-white" href="#shop">Shop all</a>
-          <a class="transition hover:text-white" href="#shop" data-nav-filter="Smartwatches">Wearables</a>
-          <a class="transition hover:text-white" href="#shop" data-nav-filter="Earbuds">Audio</a>
-          <a class="transition hover:text-white" href="#shop">Top picks</a>
-          <a class="transition hover:text-white" href="support.html">Support</a>
+        <nav class="hidden items-center gap-2 pl-7 lg:flex" aria-label="Main navigation">
+          <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="#" aria-label="Home" title="Home">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7M5.5 8.5V20h13V8.5M9.5 20v-6h5v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="#shop" aria-label="Top picks" title="Top picks">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="grid h-10 w-10 place-items-center rounded-xl border border-transparent text-white/65 transition hover:border-white/10 hover:bg-white/[.045] hover:text-white" href="support.html" aria-label="Support" title="Support">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 2h-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
         </nav>
 
-        <label class="relative ml-auto hidden w-full max-w-[340px] md:block">
+        <label class="search-field relative ml-auto hidden w-full max-w-[340px] md:block">
           <span class="sr-only">Search products</span>
           <svg class="absolute left-3.5 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-white/40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input id="search-input" type="search" placeholder="Search products..." class="h-10 w-full rounded-xl border border-white/10 bg-white/[.045] pl-10 pr-4 text-[12px] text-white outline-none placeholder:text-white/35 focus:border-sand/60">
-          <kbd class="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-white/35 xl:block">⌘ K</kbd>
+          <input id="search-input" type="search" class="relative z-10 h-10 w-full rounded-xl border border-white/10 bg-white/[.045] pl-10 pr-4 text-[12px] text-white outline-none focus:border-sand/60">
+          <svg class="search-electricity pointer-events-none absolute left-10 right-3 top-1/2 z-20 h-8 -translate-y-1/2" viewBox="0 0 280 40" preserveAspectRatio="none" aria-hidden="true"><path class="search-lightning-bolt search-bolt-one" stroke-width="1.7" d="m75 7-8 11h9l-10 14"/><path class="search-lightning-bolt search-bolt-two" stroke-width="1.5" d="m202 7-8 11h9l-10 14"/></svg>
         </label>
 
         <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2">
-          <a id="login-button" href="login.html" class="flex max-w-[82px] items-center gap-1.5 truncate text-[10px] font-bold text-white/75 transition hover:text-white sm:max-w-none sm:gap-2 sm:text-[12px]" aria-label="Sign in">
+          <a id="login-button" href="login.html" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[.045] text-white/75 transition hover:border-white/25 hover:text-white" aria-label="Sign in" title="Sign in">
             <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] shrink-0" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 20c.5-3.4 2.7-5.1 6.5-5.1s6 1.7 6.5 5.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <span id="login-label" class="truncate">Sign in</span>
           </a>
           <button id="logout-button" class="hidden rounded-lg border border-white/10 px-2 py-1 text-[9px] font-bold text-white/55 transition hover:border-white/25 hover:text-white sm:text-[10px]" type="button">Logout</button>
         </div>
@@ -95,12 +110,15 @@
         </button>
       </div>
       <div class="mb-3 flex items-center gap-3 md:hidden">
-        <label class="relative min-w-0 flex-1">
+        <label class="search-field relative min-w-0 flex-1">
           <span class="sr-only">Search products</span>
           <svg class="absolute left-3.5 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-white/40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input id="search-input-mobile" type="search" placeholder="Search products..." class="h-10 w-full rounded-xl border border-white/10 bg-white/[.045] pl-10 pr-4 text-[12px] text-white outline-none placeholder:text-white/35 focus:border-sand/60">
+          <input id="search-input-mobile" type="search" class="relative z-10 h-10 w-full rounded-xl border border-white/10 bg-white/[.045] pl-10 pr-4 text-[12px] text-white outline-none focus:border-sand/60">
+          <svg class="search-electricity pointer-events-none absolute left-10 right-3 top-1/2 z-20 h-8 -translate-y-1/2" viewBox="0 0 280 40" preserveAspectRatio="none" aria-hidden="true"><path class="search-lightning-bolt search-bolt-one" stroke-width="1.7" d="m75 7-8 11h9l-10 14"/><path class="search-lightning-bolt search-bolt-two" stroke-width="1.5" d="m202 7-8 11h9l-10 14"/></svg>
         </label>
-        <a href="support.html" class="shrink-0 rounded-lg border border-white/10 px-3 py-2.5 text-[10px] font-bold text-sand/80 transition hover:border-white/25 hover:text-sand">Support</a>
+        <a href="support.html" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[.045] text-white/75 transition hover:border-white/25 hover:text-white" aria-label="Support" title="Support">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 2h-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
     </div>
   </header>
@@ -1065,7 +1083,6 @@
     renderCart();
 
     const loginLink = document.getElementById("login-button");
-    const loginLabel = document.getElementById("login-label");
     const logoutButton = document.getElementById("logout-button");
 
     try {
@@ -1079,16 +1096,19 @@
 
     if (sessionUser && typeof sessionUser.name === "string" && sessionUser.name.trim()) {
       const name = sessionUser.name.trim();
-      loginLabel.textContent = `Hi, ${name}`;
       loginLink.href = "profile.html";
-      loginLink.setAttribute("aria-label", `Signed in as ${name}`);
       logoutButton.classList.remove("hidden");
     }
 
     searchInputs.forEach((input) => {
+      const searchField = input.closest(".search-field");
+      searchField.classList.toggle("has-query", input.value.length > 0);
       input.addEventListener("input", () => {
         searchInputs.forEach((otherInput) => {
           if (otherInput !== input) otherInput.value = input.value;
+        });
+        searchInputs.forEach((searchInput) => {
+          searchInput.closest(".search-field").classList.toggle("has-query", searchInput.value.length > 0);
         });
         renderProducts();
       });
@@ -1245,9 +1265,7 @@
         return;
       }
       sessionUser = null;
-      loginLabel.textContent = "Sign in";
       loginLink.href = "login.html";
-      loginLink.setAttribute("aria-label", "Sign in");
       logoutButton.classList.add("hidden");
       showToast("You have been logged out.");
     });
