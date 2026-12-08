@@ -86,24 +86,26 @@
       width: clamp(300px, 38vw, 450px);
       aspect-ratio: 520 / 580;
       transform: translateX(-50%);
-      perspective: 1000px;
       pointer-events: auto;
     }
-    .hero-headphones {
+    .hero-headphone-canvas {
       position: relative;
       display: block;
       width: 100%;
       height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 24px 26px rgba(0,0,0,.42)) drop-shadow(0 0 14px rgba(0,240,255,.08));
-      transform-style: preserve-3d;
-      animation: headphones-clockwise 14s linear infinite;
     }
-    .hero-headphone-stage:hover .hero-headphones { animation-play-state: paused; }
-    @keyframes headphones-clockwise {
-      from { transform: perspective(1000px) rotateY(0deg); }
-      to { transform: perspective(1000px) rotateY(360deg); }
+    .hero-model-status {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      display: none;
+      color: #DFD0B8;
+      font-size: 11px;
+      text-align: center;
+      text-shadow: 0 1px 5px #090d12;
     }
+    .hero-headphone-stage[data-state="error"] .hero-model-status { display: block; }
     .hero-lightning-overlay {
       position: absolute;
       z-index: 3;
@@ -174,7 +176,6 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       .search-electricity { display: none; }
-      .hero-headphones { animation: none !important; }
       .hero-lightning-path { display: none; }
     }
     @media (max-width: 639px) {
@@ -279,71 +280,9 @@
           <path class="hero-lightning-path hero-bolt-cyan" stroke-width="2" d="m390 242-20 46h20l-32 62"/>
           <path class="hero-lightning-path hero-bolt-amber" stroke-width="2.2" d="m820 236-21 49h22l-34 65"/>
         </svg>
-        <div id="hero-headphone-stage" class="hero-headphone-stage">
-          <svg id="hero-headphones" class="hero-headphones" viewBox="0 0 520 580" role="img" aria-label="Studio One over-ear headphones">
-            <defs>
-              <linearGradient id="headphone-band-edge" x1="120" y1="50" x2="390" y2="300" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#f6ebd0"/>
-                <stop offset=".48" stop-color="#927c55"/>
-                <stop offset="1" stop-color="#e8d8b5"/>
-              </linearGradient>
-              <linearGradient id="headphone-band-shell" x1="145" y1="95" x2="380" y2="285" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#424a53"/>
-                <stop offset=".48" stop-color="#171d25"/>
-                <stop offset="1" stop-color="#080c11"/>
-              </linearGradient>
-              <linearGradient id="headphone-cup-shell" x1="90" y1="270" x2="220" y2="450" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#454d56"/>
-                <stop offset=".3" stop-color="#20262e"/>
-                <stop offset=".72" stop-color="#090d12"/>
-                <stop offset="1" stop-color="#313840"/>
-              </linearGradient>
-              <linearGradient id="headphone-cup-front" x1="105" y1="290" x2="195" y2="430" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#20262e"/>
-                <stop offset=".5" stop-color="#090d12"/>
-                <stop offset="1" stop-color="#171d25"/>
-              </linearGradient>
-              <linearGradient id="headphone-cushion" x1="94" y1="300" x2="204" y2="430" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#58616b"/>
-                <stop offset=".25" stop-color="#242b33"/>
-                <stop offset=".72" stop-color="#070a0e"/>
-                <stop offset="1" stop-color="#363e47"/>
-              </linearGradient>
-              <linearGradient id="headphone-cyan" x1="0" y1="0" x2="1" y2="1">
-                <stop stop-color="#d5fbff"/>
-                <stop offset="1" stop-color="#00d9f5"/>
-              </linearGradient>
-            </defs>
-            <g stroke-linecap="round" stroke-linejoin="round">
-              <path d="M137 292c-25-70-31-137-4-186C158 65 202 43 260 43s102 22 127 63c27 49 21 116-4 186" fill="none" stroke="url(#headphone-band-edge)" stroke-width="48"/>
-              <path d="M137 292c-25-70-31-137-4-186C158 65 202 43 260 43s102 22 127 63c27 49 21 116-4 186" fill="none" stroke="url(#headphone-band-shell)" stroke-width="37"/>
-              <path d="M143 268c-18-66-21-120 4-161 20-33 57-51 113-51s93 18 113 51c25 41 22 95 4 161" fill="none" stroke="#e8d8b5" stroke-opacity=".42" stroke-width="2"/>
-              <path d="M133 213v78m254-78v78" fill="none" stroke="url(#headphone-band-edge)" stroke-width="23"/>
-              <path d="M133 218v70m254-70v70" fill="none" stroke="#171d25" stroke-width="15"/>
-              <path d="M123 269h20v48h-20zm244 0h20v48h-20z" fill="#c8b487" stroke="#f0e2c3" stroke-width="2"/>
-              <path d="M132 274v37m245-37v37" fill="none" stroke="url(#headphone-cyan)" stroke-width="3" opacity=".8"/>
-              <g transform="rotate(-7 151 368)">
-                <path d="M119 246h48c32 0 55 25 55 58v122c0 35-24 60-58 60h-41c-33 0-57-25-57-60V304c0-33 21-58 53-58Z" fill="url(#headphone-cup-shell)" stroke="url(#headphone-band-edge)" stroke-width="5"/>
-                <path d="M121 261h44c23 0 40 18 40 43v129c0 28-17 43-42 43h-38c-25 0-42-17-42-44V304c0-26 14-43 38-43Z" fill="url(#headphone-cushion)" stroke="#0a0e13" stroke-width="5"/>
-                <path d="M118 281c-12 5-18 17-18 34v110c0 18 7 30 20 37" fill="none" stroke="#e8d8b5" stroke-opacity=".35" stroke-width="3"/>
-                <ellipse cx="145" cy="365" rx="36" ry="62" fill="url(#headphone-cup-front)" stroke="#d7c59a" stroke-opacity=".62" stroke-width="3"/>
-                <ellipse cx="145" cy="365" rx="26" ry="48" fill="none" stroke="#737c84" stroke-opacity=".48" stroke-width="2"/>
-                <path d="m151 329-19 35h17l-7 34 31-44h-18l8-25Z" fill="url(#headphone-band-edge)"/>
-                <circle cx="145" cy="365" r="3" fill="url(#headphone-cyan)"/>
-                <path d="M106 309v7m0 99v7" stroke="#00e2f5" stroke-opacity=".7" stroke-width="3"/>
-              </g>
-              <g transform="rotate(7 369 367)">
-                <path d="M353 246h43c33 0 57 25 57 58v122c0 35-24 60-58 60h-39c-34 0-58-25-58-60V304c0-33 22-58 55-58Z" fill="url(#headphone-cup-shell)" stroke="url(#headphone-band-edge)" stroke-width="5"/>
-                <path d="M356 262h38c24 0 42 17 42 43v127c0 28-17 44-42 44h-37c-26 0-43-17-43-44V305c0-26 16-43 42-43Z" fill="url(#headphone-cushion)" stroke="#090d12" stroke-width="5"/>
-                <path d="M392 275c19 7 27 21 27 42v108c0 17-7 30-20 38" fill="none" stroke="#e8d8b5" stroke-opacity=".3" stroke-width="3"/>
-                <ellipse cx="375" cy="365" rx="35" ry="61" fill="url(#headphone-cup-front)" stroke="#d7c59a" stroke-opacity=".55" stroke-width="3"/>
-                <ellipse cx="375" cy="365" rx="25" ry="47" fill="none" stroke="#737c84" stroke-opacity=".42" stroke-width="2"/>
-                <path d="m380 330-18 34h17l-7 33 30-43h-18l8-24Z" fill="url(#headphone-cyan)" opacity=".8"/>
-                <path d="M414 310v7m0 98v7" stroke="#f2d89a" stroke-opacity=".72" stroke-width="3"/>
-              </g>
-              <path d="M178 258c18 10 34 27 41 49m123-49c-18 10-34 27-41 49" fill="none" stroke="#e8d8b5" stroke-opacity=".3" stroke-width="4"/>
-            </g>
-          </svg>
+        <div id="hero-headphone-stage" class="hero-headphone-stage" role="img" aria-label="Rotating three-dimensional Studio One over-ear headphones">
+          <canvas id="hero-headphone-canvas" class="hero-headphone-canvas" aria-hidden="true"></canvas>
+          <p id="hero-model-status" class="hero-model-status" role="status">The 3D headphone preview is unavailable in this browser.</p>
         </div>
         <div class="hero-content">
           <div class="hero-product-copy">
@@ -543,6 +482,166 @@
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[80] -translate-x-1/2 translate-y-3 rounded-xl border border-white/10 bg-panel px-5 py-3 text-[12px] font-semibold text-white opacity-0 shadow-2xl transition-all" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script type="module">
+    const stage = document.getElementById("hero-headphone-stage");
+    const canvas = document.getElementById("hero-headphone-canvas");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    try {
+      const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+      const THREE = await import(THREE_URL);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+      camera.position.set(0, 0.32, 6.7);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+
+      scene.add(new THREE.HemisphereLight(0xdcecff, 0x171d25, 2.2));
+      const keyLight = new THREE.DirectionalLight(0xffe6bd, 4.2);
+      keyLight.position.set(-3.5, 4, 5);
+      scene.add(keyLight);
+      const cyanRim = new THREE.PointLight(0x00d9ff, 18, 8);
+      cyanRim.position.set(-2.8, 0.5, -1.2);
+      scene.add(cyanRim);
+      const goldRim = new THREE.PointLight(0xf6c76b, 22, 8);
+      goldRim.position.set(3.2, 1.4, 1.3);
+      scene.add(goldRim);
+
+      const headphones = new THREE.Group();
+      headphones.position.y = 0.12;
+      scene.add(headphones);
+
+      const materials = {
+        band: new THREE.MeshPhysicalMaterial({ color: 0x171c22, roughness: 0.28, metalness: 0.18, clearcoat: 0.72, clearcoatRoughness: 0.22 }),
+        leather: new THREE.MeshPhysicalMaterial({ color: 0x11161c, roughness: 0.66, metalness: 0.02, clearcoat: 0.2, clearcoatRoughness: 0.42 }),
+        cushion: new THREE.MeshPhysicalMaterial({ color: 0x424a52, roughness: 0.82, metalness: 0, sheen: 0.9, sheenColor: 0x9ca9b2 }),
+        shell: new THREE.MeshPhysicalMaterial({ color: 0x252c34, roughness: 0.32, metalness: 0.72, clearcoat: 0.8 }),
+        gold: new THREE.MeshStandardMaterial({ color: 0xcbb27c, roughness: 0.24, metalness: 0.86 }),
+        cyan: new THREE.MeshStandardMaterial({ color: 0x34e6ff, emissive: 0x00aaca, emissiveIntensity: 1.7, metalness: 0.35, roughness: 0.24 }),
+        inner: new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 0.98, metalness: 0.02 })
+      };
+
+      const addMesh = (parent, geometry, material, position, scale) => {
+        const mesh = new THREE.Mesh(geometry, material);
+        if (position) mesh.position.set(...position);
+        if (scale) mesh.scale.set(...scale);
+        parent.add(mesh);
+        return mesh;
+      };
+      const tube = (parent, points, radius, material, segments) => {
+        const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)));
+        return addMesh(parent, new THREE.TubeGeometry(curve, segments || 72, radius, 12, false), material);
+      };
+      const cylinderBetween = (parent, start, end, radius, material) => {
+        const from = new THREE.Vector3(...start);
+        const to = new THREE.Vector3(...end);
+        const direction = new THREE.Vector3().subVectors(to, from);
+        const mesh = addMesh(parent, new THREE.CylinderGeometry(radius, radius, direction.length(), 20), material);
+        mesh.position.copy(from).add(to).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+        return mesh;
+      };
+
+      const bandPoints = [
+        [-1.03, -0.02, 0], [-1.02, 0.62, 0], [-0.82, 1.28, 0],
+        [-0.42, 1.61, 0], [0, 1.69, 0], [0.42, 1.61, 0],
+        [0.82, 1.28, 0], [1.02, 0.62, 0], [1.03, -0.02, 0]
+      ];
+      tube(headphones, bandPoints, 0.119, materials.gold);
+      tube(headphones, bandPoints, 0.113, materials.band);
+      const innerBandPoints = bandPoints.map(([x, y, z]) => [x * 0.96, y - 0.095, z + 0.018]);
+      tube(headphones, innerBandPoints, 0.045, materials.leather, 64);
+      tube(headphones, bandPoints.map(([x, y, z]) => [x, y + 0.052, z + 0.035]), 0.009, materials.gold, 64);
+
+      const lightningShape = new THREE.Shape();
+      lightningShape.moveTo(-0.06, 0.17);
+      lightningShape.lineTo(0.045, 0.025);
+      lightningShape.lineTo(-0.005, 0.025);
+      lightningShape.lineTo(0.06, -0.17);
+      lightningShape.lineTo(-0.075, -0.005);
+      lightningShape.lineTo(-0.015, -0.005);
+      lightningShape.closePath();
+      const boltGeometry = new THREE.ExtrudeGeometry(lightningShape, { depth: 0.014, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.012, bevelThickness: 0.012 });
+
+      for (const side of [-1, 1]) {
+        const x = side * 0.99;
+        const yokeMaterial = materials.gold;
+        cylinderBetween(headphones, [side * 0.91, 0.44, 0], [side * 0.98, -0.12, 0.015], 0.038, materials.shell);
+        cylinderBetween(headphones, [side * 0.91, 0.44, 0.025], [side * 0.98, -0.12, 0.04], 0.012, yokeMaterial);
+        addMesh(headphones, new THREE.SphereGeometry(0.085, 24, 16), yokeMaterial, [side * 0.97, -0.13, 0.035], [1, 1, 0.72]);
+
+        const cup = new THREE.Group();
+        cup.position.set(x, -0.4, 0.025);
+        cup.rotation.y = side * 0.08;
+        headphones.add(cup);
+
+        addMesh(cup, new THREE.SphereGeometry(1, 48, 36), materials.shell, [0, 0, -0.1], [0.405, 0.55, 0.25]);
+        const outerTrim = addMesh(cup, new THREE.TorusGeometry(0.36, 0.022, 12, 64), materials.gold, [0, 0, 0.155]);
+        outerTrim.scale.set(1.05, 1.43, 1);
+        const cushion = addMesh(cup, new THREE.TorusGeometry(0.31, 0.085, 20, 72), materials.cushion, [0, 0, 0.17]);
+        cushion.scale.set(1.02, 1.42, 1);
+        const cushionSeam = addMesh(cup, new THREE.TorusGeometry(0.31, 0.009, 8, 72), materials.leather, [0, 0, 0.26]);
+        cushionSeam.scale.set(1.02, 1.42, 1);
+        const innerRing = addMesh(cup, new THREE.TorusGeometry(0.225, 0.025, 12, 64), materials.shell, [0, 0, 0.22]);
+        innerRing.scale.set(0.92, 1.38, 1);
+        addMesh(cup, new THREE.SphereGeometry(1, 36, 24), materials.inner, [0, 0, 0.205], [0.205, 0.305, 0.025]);
+
+        addMesh(cup, new THREE.SphereGeometry(1, 48, 32), materials.band, [0, 0, 0.24], [0.155, 0.21, 0.035]);
+        const bolt = addMesh(cup, boltGeometry, side < 0 ? materials.cyan : materials.gold, [0, 0, 0.33]);
+        bolt.scale.setScalar(1.05);
+        bolt.rotation.z = side * 0.12;
+
+        for (const [screwX, screwY] of [[-0.31, 0.4], [0.31, 0.4], [-0.31, -0.4], [0.31, -0.4]]) {
+          addMesh(cup, new THREE.SphereGeometry(0.014, 12, 8), materials.gold, [screwX, screwY, 0.18], [1, 1, 0.45]);
+        }
+        const accentMaterial = (side < 0 ? materials.cyan : materials.gold).clone();
+        const accent = tube(cup, [[-0.31, 0.37, 0.01], [-0.39, 0.2, 0.08], [-0.4, -0.08, 0.08], [-0.3, -0.34, 0.04]], 0.012, accentMaterial, 28);
+        accent.material.transparent = true;
+        accent.material.opacity = 0.82;
+      }
+
+      const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.9, 48),
+        new THREE.MeshBasicMaterial({ color: 0x00bcd4, transparent: true, opacity: 0.055, depthWrite: false })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(0, -1.12, -0.25);
+      shadow.scale.set(1.45, 0.42, 1);
+      headphones.add(shadow);
+
+      const resize = () => {
+        const bounds = stage.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        renderer.setSize(bounds.width, bounds.height, false);
+        camera.aspect = bounds.width / bounds.height;
+        camera.updateProjectionMatrix();
+      };
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(stage);
+      resize();
+
+      let hovered = false;
+      let previousTime = 0;
+      stage.addEventListener("pointerenter", () => { hovered = true; });
+      stage.addEventListener("pointerleave", () => { hovered = false; });
+      const animate = (time) => {
+        requestAnimationFrame(animate);
+        const delta = Math.min((time - previousTime) / 1000 || 0, 0.05);
+        previousTime = time;
+        if (!hovered && !reducedMotion.matches) headphones.rotation.y += delta * (Math.PI * 2 / 14);
+        renderer.render(scene, camera);
+      };
+      requestAnimationFrame(animate);
+    } catch (error) {
+      console.error("Unable to initialize the Three.js headphone preview.", error);
+      stage.dataset.state = "error";
+      document.getElementById("hero-model-status").textContent = "The 3D headphone preview could not load.";
+    }
+  </script>
   <script>
     const grid = document.getElementById("product-grid");
     const emptyState = document.getElementById("empty-state");
