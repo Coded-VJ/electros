@@ -284,7 +284,7 @@
         </svg>
         <div id="hero-headphone-stage" class="hero-headphone-stage" role="img" aria-label="Three-dimensional luxury over-ear headphones rotating in the hero">
           <canvas id="hero-headphone-canvas" class="hero-headphone-canvas" aria-hidden="true"></canvas>
-          <p id="hero-model-status" class="hero-model-status" role="status">The 3D headphone preview could not be initialized. Check WebGL support.</p>
+          <p id="hero-model-status" class="hero-model-status" role="status">The headphone model could not be loaded. Open the storefront through a local web server.</p>
         </div>
         <div class="hero-content">
           <div class="hero-product-copy">
@@ -484,6 +484,14 @@
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[80] -translate-x-1/2 translate-y-3 rounded-xl border border-white/10 bg-panel px-5 py-3 text-[12px] font-semibold text-white opacity-0 shadow-2xl transition-all" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module">
     const stage = document.getElementById("hero-headphone-stage");
     const canvas = document.getElementById("hero-headphone-canvas");
@@ -491,14 +499,26 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     async function initializeHeadphones() {
-      let THREE;
+      stage.dataset.state = "loading";
+      let renderer;
+      let environmentMap;
+      let resizeObserver;
+      let frameId = 0;
+      let updateMotionPreference;
       try {
-        THREE = await import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js");
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+        if (window.location.protocol === "file:") {
+          throw new Error("Serve the storefront over HTTP so the GLB model can be fetched.");
+        }
+
+        const [THREE, { GLTFLoader }] = await Promise.all([
+          import("three"),
+          import("three/addons/loaders/GLTFLoader.js")
+        ]);
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.08;
+        renderer.toneMappingExposure = 1.18;
         renderer.setClearColor(0x000000, 0);
 
         const scene = new THREE.Scene();
@@ -509,6 +529,7 @@
         environmentCanvas.width = 1024;
         environmentCanvas.height = 512;
         const environmentContext = environmentCanvas.getContext("2d");
+        if (!environmentContext) throw new Error("Could not create the studio environment map.");
         const environmentGradient = environmentContext.createLinearGradient(0, 0, 0, 512);
         environmentGradient.addColorStop(0, "#59636d");
         environmentGradient.addColorStop(0.48, "#252b32");
@@ -523,420 +544,64 @@
         environmentContext.fillStyle = "rgba(236,199,139,.26)";
         environmentContext.fillRect(440, 26, 160, 88);
         environmentContext.filter = "none";
-        const environmentMap = new THREE.CanvasTexture(environmentCanvas);
+        environmentMap = new THREE.CanvasTexture(environmentCanvas);
         environmentMap.mapping = THREE.EquirectangularReflectionMapping;
         environmentMap.colorSpace = THREE.SRGBColorSpace;
         scene.environment = environmentMap;
 
-        const grainCanvas = document.createElement("canvas");
-        grainCanvas.width = 128;
-        grainCanvas.height = 128;
-        const grainContext = grainCanvas.getContext("2d");
-        const grainImage = grainContext.createImageData(128, 128);
-        let grainSeed = 34791;
-        for (let pixel = 0; pixel < grainImage.data.length; pixel += 4) {
-          grainSeed = (grainSeed * 16807) % 2147483647;
-          const value = 116 + (grainSeed % 28);
-          grainImage.data[pixel] = value;
-          grainImage.data[pixel + 1] = value;
-          grainImage.data[pixel + 2] = value;
-          grainImage.data[pixel + 3] = 255;
-        }
-        grainContext.putImageData(grainImage, 0, 0);
-        const leatherGrain = new THREE.CanvasTexture(grainCanvas);
-        leatherGrain.wrapS = THREE.RepeatWrapping;
-        leatherGrain.wrapT = THREE.RepeatWrapping;
-        leatherGrain.repeat.set(5, 3);
-
-        const capCanvas = document.createElement("canvas");
-        capCanvas.width = 512;
-        capCanvas.height = 512;
-        const capContext = capCanvas.getContext("2d");
-        const capGradient = capContext.createRadialGradient(190, 166, 18, 256, 256, 330);
-        capGradient.addColorStop(0, "#595e64");
-        capGradient.addColorStop(0.52, "#3b4046");
-        capGradient.addColorStop(1, "#22262b");
-        capContext.fillStyle = capGradient;
-        capContext.fillRect(0, 0, 512, 512);
-        capContext.lineWidth = 1.5;
-        capContext.strokeStyle = "rgba(220,226,231,.13)";
-        [156, 179, 200].forEach((radius) => {
-          capContext.beginPath();
-          capContext.ellipse(256, 256, radius * 0.82, radius, 0, 0, Math.PI * 2);
-          capContext.stroke();
-        });
-        const capTexture = new THREE.CanvasTexture(capCanvas);
-        capTexture.colorSpace = THREE.SRGBColorSpace;
-
-        scene.add(new THREE.HemisphereLight(0xdce4eb, 0x15191e, 1.9));
-        const keyLight = new THREE.DirectionalLight(0xffead1, 3.8);
+        scene.add(new THREE.HemisphereLight(0xe4e9ef, 0x15191e, 2));
+        const keyLight = new THREE.DirectionalLight(0xffead1, 5);
         keyLight.position.set(-3.8, 4.6, 5);
         scene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0xc3dce7, 1.7);
+        const fillLight = new THREE.DirectionalLight(0xc3dce7, 2.2);
         fillLight.position.set(4, 1.8, 3.5);
         scene.add(fillLight);
-        const cyanRim = new THREE.PointLight(0x46c9df, 8, 8);
+        const frontFill = new THREE.DirectionalLight(0xf3f5f6, 2.6);
+        frontFill.position.set(0, 0.8, 6);
+        scene.add(frontFill);
+        const cyanRim = new THREE.PointLight(0x46c9df, 6, 8);
         cyanRim.position.set(-3, 0.5, -2.2);
         scene.add(cyanRim);
-        const warmRim = new THREE.PointLight(0xe6c28a, 9, 9);
+        const warmRim = new THREE.PointLight(0xe6c28a, 6.8, 9);
         warmRim.position.set(3.2, 2.2, 1.2);
         scene.add(warmRim);
 
-        const materials = {
-          shell: new THREE.MeshPhysicalMaterial({
-            color: 0x34383e, roughness: 0.32, metalness: 0.18,
-            clearcoat: 0.34, clearcoatRoughness: 0.3, envMapIntensity: 1.05
-          }),
-          shellEdge: new THREE.MeshPhysicalMaterial({
-            color: 0x24282d, roughness: 0.37, metalness: 0.22,
-            clearcoat: 0.22, clearcoatRoughness: 0.34, envMapIntensity: 0.85
-          }),
-          headband: new THREE.MeshPhysicalMaterial({
-            color: 0x383d43, roughness: 0.36, metalness: 0.15,
-            clearcoat: 0.28, clearcoatRoughness: 0.35, envMapIntensity: 1
-          }),
-          outerCap: new THREE.MeshPhysicalMaterial({
-            color: 0xffffff, map: capTexture, roughness: 0.32,
-            roughnessMap: leatherGrain, bumpMap: leatherGrain, bumpScale: 0.004,
-            metalness: 0.2, clearcoat: 0.42, clearcoatRoughness: 0.24, envMapIntensity: 1.15
-          }),
-          cushion: new THREE.MeshPhysicalMaterial({
-            color: 0x202327, roughness: 0.76, roughnessMap: leatherGrain,
-            bumpMap: leatherGrain, bumpScale: 0.012, metalness: 0,
-            clearcoat: 0.04, sheen: 0.85, sheenColor: 0x5b5e62, envMapIntensity: 0.5
-          }),
-          inner: new THREE.MeshStandardMaterial({ color: 0x101317, roughness: 0.9, metalness: 0.02 }),
-          grille: new THREE.MeshStandardMaterial({ color: 0x73797f, roughness: 0.72, metalness: 0.2 }),
-          hardware: new THREE.MeshPhysicalMaterial({
-            color: 0x777b80, roughness: 0.28, metalness: 0.68, clearcoat: 0.24, envMapIntensity: 0.85
-          }),
-          seam: new THREE.MeshStandardMaterial({ color: 0x55595d, roughness: 0.58, metalness: 0.24 }),
-          accent: new THREE.MeshStandardMaterial({
-            color: 0xb9a071, emissive: 0x33250e, emissiveIntensity: 0.22,
-            roughness: 0.44, metalness: 0.52
-          })
-        };
+        const loader = new GLTFLoader();
+        const gltf = await loader.loadAsync(new URL("assets/headphones.glb", import.meta.url).href);
+        const modelContainer = new THREE.Group();
+        modelContainer.add(gltf.scene);
+        modelContainer.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(modelContainer);
+        if (bounds.isEmpty()) throw new Error("The headphone model contains no visible geometry.");
 
-        function createOvalPanel(radiusX, radiusY, depth, bevel, material) {
-          const shape = new THREE.Shape();
-          shape.absellipse(0, 0, radiusX, radiusY, 0, Math.PI * 2, false, 0);
-          const geometry = new THREE.ExtrudeGeometry(shape, {
-            curveSegments: 64,
-            steps: 1,
-            depth,
-            bevelEnabled: bevel > 0,
-            bevelSegments: 5,
-            bevelSize: bevel,
-            bevelThickness: bevel
-          });
-          geometry.computeVertexNormals();
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          return mesh;
+        const dimensions = bounds.getSize(new THREE.Vector3());
+        if (![dimensions.x, dimensions.y, dimensions.z].every((value) => Number.isFinite(value) && value > 0)) {
+          throw new Error("The headphone model has invalid dimensions.");
         }
+        const center = bounds.getCenter(new THREE.Vector3());
+        const centeredModel = new THREE.Group();
+        modelContainer.position.copy(center).negate();
+        centeredModel.add(modelContainer);
+        centeredModel.scale.setScalar(Math.min(3.2 / dimensions.x, 2.8 / dimensions.y, 2.3 / dimensions.z));
+        centeredModel.position.y = -0.06;
 
-        function createContouredOval(profile, material) {
-          const segments = 112;
-          const positions = [];
-          const uvs = [];
-          const indices = [];
-          profile.forEach(({ radiusX, radiusY, z }) => {
-            for (let i = 0; i <= segments; i += 1) {
-              const angle = (i / segments) * Math.PI * 2;
-              const x = radiusX * Math.cos(angle);
-              const y = radiusY * Math.sin(angle);
-              positions.push(x, y, z);
-              uvs.push(0.5 + x / 1.1, 0.5 + y / 1.4);
-            }
-          });
-
-          for (let ring = 0; ring < profile.length - 1; ring += 1) {
-            for (let i = 0; i < segments; i += 1) {
-              const a = ring * (segments + 1) + i;
-              const b = a + segments + 1;
-              indices.push(a, b, b + 1, a, b + 1, a + 1);
-            }
+        gltf.scene.traverse((node) => {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+            const materials = Array.isArray(node.material) ? node.material : [node.material];
+            materials.forEach((material) => {
+              if (material && "envMapIntensity" in material) material.envMapIntensity = 1.35;
+            });
           }
+        });
 
-          const geometry = new THREE.BufferGeometry();
-          geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-          geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-          geometry.setIndex(indices);
-          geometry.computeVertexNormals();
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          return mesh;
-        }
-
-        function createSweep(curve, material, options) {
-          const segments = options.segments || 88;
-          const sides = options.sides || 18;
-          const positions = [];
-          const uvs = [];
-          const indices = [];
-          const zAxis = new THREE.Vector3(0, 0, 1);
-          const point = new THREE.Vector3();
-          const tangent = new THREE.Vector3();
-          const normal = new THREE.Vector3();
-          const getRadius = (radius, progress) => typeof radius === "function" ? radius(progress) : radius;
-
-          for (let i = 0; i <= segments; i += 1) {
-            const progress = i / segments;
-            curve.getPointAt(progress, point);
-            curve.getTangentAt(progress, tangent).normalize();
-            normal.set(-tangent.y, tangent.x, 0).normalize();
-            const radiusY = getRadius(options.radiusY, progress);
-            const radiusZ = getRadius(options.radiusZ, progress);
-            for (let j = 0; j <= sides; j += 1) {
-              const angle = (j / sides) * Math.PI * 2;
-              positions.push(
-                point.x + normal.x * Math.cos(angle) * radiusY,
-                point.y + normal.y * Math.cos(angle) * radiusY,
-                point.z + Math.sin(angle) * radiusZ
-              );
-              uvs.push(progress, j / sides);
-            }
-          }
-
-          for (let i = 0; i < segments; i += 1) {
-            for (let j = 0; j < sides; j += 1) {
-              const a = i * (sides + 1) + j;
-              const b = a + sides + 1;
-              indices.push(a, a + 1, b, a + 1, b + 1, b);
-            }
-          }
-
-          const geometry = new THREE.BufferGeometry();
-          geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-          geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-          geometry.setIndex(indices);
-          geometry.computeVertexNormals();
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          return mesh;
-        }
-
-        function createOvalLoop(radiusX, radiusY, tubeRadius, z, material) {
-          const segments = 112;
-          const sides = 20;
-          const positions = [];
-          const uvs = [];
-          const indices = [];
-          for (let i = 0; i <= segments; i += 1) {
-            const angle = (i / segments) * Math.PI * 2;
-            const cosine = Math.cos(angle);
-            const sine = Math.sin(angle);
-            const normal = new THREE.Vector2(cosine / radiusX, sine / radiusY).normalize();
-            for (let j = 0; j <= sides; j += 1) {
-              const tubeAngle = (j / sides) * Math.PI * 2;
-              const radial = tubeRadius * Math.cos(tubeAngle);
-              positions.push(
-                radiusX * cosine + normal.x * radial,
-                radiusY * sine + normal.y * radial,
-                z + tubeRadius * Math.sin(tubeAngle)
-              );
-              uvs.push(i / segments, j / sides);
-            }
-          }
-
-          for (let i = 0; i < segments; i += 1) {
-            for (let j = 0; j < sides; j += 1) {
-              const a = i * (sides + 1) + j;
-              const b = a + sides + 1;
-              indices.push(a, b, a + 1, b, b + 1, a + 1);
-            }
-          }
-
-          const geometry = new THREE.BufferGeometry();
-          geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-          geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-          geometry.setIndex(indices);
-          geometry.computeVertexNormals();
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          return mesh;
-        }
-
-        function offsetCurve(curve, inset, depthOffset) {
-          const points = [];
-          for (let i = 0; i <= 48; i += 1) {
-            const progress = i / 48;
-            const point = curve.getPointAt(progress);
-            const tangent = curve.getTangentAt(progress);
-            const normal = new THREE.Vector3(-tangent.y, tangent.x, 0).normalize();
-            point.addScaledVector(normal, -inset);
-            point.z += depthOffset;
-            points.push(point);
-          }
-          return new THREE.CatmullRomCurve3(points, false, "centripetal");
-        }
-
-        function createEarCup(side) {
-          const cup = new THREE.Group();
-          cup.position.set(side * 1.08, -0.2, 0.08);
-          cup.rotation.y = -side * 0.13;
-          cup.rotation.z = side * 0.035;
-
-          const shell = createOvalPanel(0.49, 0.66, 0.4, 0.06, materials.shell);
-          shell.position.z = -0.23;
-          cup.add(shell);
-
-          const face = createOvalPanel(0.445, 0.6, 0.055, 0.024, materials.shellEdge);
-          face.position.z = 0.13;
-          cup.add(face);
-          cup.add(createOvalLoop(0.446, 0.601, 0.019, 0.194, materials.seam));
-
-          cup.add(createContouredOval([
-            { radiusX: 0.001, radiusY: 0.001, z: 0.252 },
-            { radiusX: 0.2, radiusY: 0.29, z: 0.254 },
-            { radiusX: 0.31, radiusY: 0.44, z: 0.245 },
-            { radiusX: 0.365, radiusY: 0.51, z: 0.218 }
-          ], materials.outerCap));
-          cup.add(createOvalLoop(0.318, 0.451, 0.006, 0.249, materials.seam));
-          cup.add(createOvalLoop(0.37, 0.515, 0.008, 0.222, materials.hardware));
-
-          const boltShape = new THREE.Shape();
-          boltShape.moveTo(-0.035, 0.075);
-          boltShape.lineTo(0.012, 0.012);
-          boltShape.lineTo(-0.008, 0.012);
-          boltShape.lineTo(0.035, -0.075);
-          boltShape.lineTo(-0.035, -0.008);
-          boltShape.lineTo(-0.012, -0.008);
-          boltShape.closePath();
-          const boltMark = new THREE.Mesh(new THREE.ShapeGeometry(boltShape), materials.accent);
-          boltMark.position.set(0, 0.16, 0.219);
-          cup.add(boltMark);
-
-          const grillePositions = [];
-          for (let y = -0.33; y <= 0.331; y += 0.04) {
-            for (let x = -0.2; x <= 0.201; x += 0.04) {
-              if ((x / 0.235) ** 2 + (y / 0.365) ** 2 < 0.82) grillePositions.push([x, y, -0.284]);
-            }
-          }
-          const holeGeometry = new THREE.CircleGeometry(0.009, 7);
-          const grille = new THREE.InstancedMesh(holeGeometry, materials.grille, grillePositions.length);
-          const instance = new THREE.Object3D();
-          grillePositions.forEach(([x, y, z], index) => {
-            instance.position.set(x, y, z);
-            instance.updateMatrix();
-            grille.setMatrixAt(index, instance.matrix);
-          });
-          grille.instanceMatrix.needsUpdate = true;
-          grille.rotation.y = Math.PI;
-          cup.add(grille);
-
-          const rearPanel = createOvalPanel(0.29, 0.42, 0.025, 0.014, materials.inner);
-          rearPanel.position.z = -0.235;
-          rearPanel.rotation.y = Math.PI;
-          cup.add(rearPanel);
-          const rearDriver = createOvalPanel(0.235, 0.365, 0.018, 0.008, materials.inner);
-          rearDriver.position.z = -0.26;
-          rearDriver.rotation.y = Math.PI;
-          cup.add(rearDriver);
-          cup.add(createOvalLoop(0.238, 0.368, 0.012, -0.282, materials.hardware));
-          cup.add(createOvalLoop(0.355, 0.49, 0.13, -0.22, materials.cushion));
-
-          const marker = createOvalPanel(0.025, 0.011, 0.008, 0.004, materials.accent);
-          marker.position.set(side * 0.25, -0.43, 0.22);
-          cup.add(marker);
-          return cup;
-        }
-
-        function createYokePlate(side) {
-          const x = (value) => side * value;
-          const shape = new THREE.Shape();
-          shape.moveTo(x(0.99), 0.63);
-          shape.bezierCurveTo(x(1.08), 0.58, x(1.12), 0.47, x(1.14), 0.35);
-          shape.bezierCurveTo(x(1.17), 0.2, x(1.28), 0.11, x(1.48), 0.08);
-          shape.lineTo(x(1.49), 0.25);
-          shape.bezierCurveTo(x(1.34), 0.29, x(1.27), 0.39, x(1.25), 0.51);
-          shape.bezierCurveTo(x(1.23), 0.63, x(1.15), 0.72, x(1.04), 0.76);
-          shape.closePath();
-          const geometry = new THREE.ExtrudeGeometry(shape, {
-            curveSegments: 28,
-            steps: 1,
-            depth: 0.065,
-            bevelEnabled: true,
-            bevelSegments: 4,
-            bevelSize: 0.018,
-            bevelThickness: 0.018
-          });
-          geometry.computeVertexNormals();
-          const plate = new THREE.Mesh(geometry, materials.headband);
-          plate.position.z = 0.17;
-          plate.castShadow = true;
-          plate.receiveShadow = true;
-          return plate;
-        }
-
+        const initialYaw = -0.62;
         const turntable = new THREE.Group();
+        turntable.add(centeredModel);
         scene.add(turntable);
-        const headphones = new THREE.Group();
-        headphones.position.y = -0.64;
-        headphones.scale.setScalar(1.05);
-        turntable.add(headphones);
-
-        const archPoints = [
-          [-1.04, 0.5, 0], [-1.035, 1.02, 0], [-0.86, 1.63, 0],
-          [-0.48, 2.02, 0], [0, 2.13, 0], [0.48, 2.02, 0],
-          [0.86, 1.63, 0], [1.035, 1.02, 0], [1.04, 0.5, 0]
-        ].map((point) => new THREE.Vector3(...point));
-        const archCurve = new THREE.CatmullRomCurve3(archPoints, false, "centripetal");
-        headphones.add(createSweep(archCurve, materials.headband, {
-          radiusY: (progress) => 0.12 + Math.sin(Math.PI * progress) * 0.045,
-          radiusZ: (progress) => 0.12 + Math.sin(Math.PI * progress) * 0.04,
-          segments: 112,
-          sides: 24
-        }));
-        headphones.add(createSweep(offsetCurve(archCurve, 0.14, 0.015), materials.cushion, {
-          radiusY: 0.052,
-          radiusZ: 0.078,
-          segments: 96,
-          sides: 20
-        }));
-        headphones.add(createSweep(offsetCurve(archCurve, 0.015, 0.157), materials.seam, {
-          radiusY: 0.009,
-          radiusZ: 0.009,
-          segments: 112,
-          sides: 10
-        }));
-
-        for (const side of [-1, 1]) {
-          const yokePoints = [
-            [side * 1.01, 0.62, 0.04],
-            [side * 1.025, 0.34, 0.1],
-            [side * 1.1, 0.06, 0.14],
-            [side * 1.12, -0.19, 0.15]
-          ].map((point) => new THREE.Vector3(...point));
-          const yokeCurve = new THREE.CatmullRomCurve3(yokePoints, false, "centripetal");
-          headphones.add(createSweep(yokeCurve, materials.shell, {
-            radiusY: (progress) => 0.12 - progress * 0.025,
-            radiusZ: 0.11,
-            segments: 52,
-            sides: 18
-          }));
-          headphones.add(createYokePlate(side));
-          headphones.add(createSweep(offsetCurve(yokeCurve, 0, 0.085), materials.hardware, {
-            radiusY: 0.009,
-            radiusZ: 0.009,
-            segments: 52,
-            sides: 10
-          }));
-
-          const hinge = createOvalPanel(0.105, 0.115, 0.06, 0.018, materials.shellEdge);
-          hinge.position.set(side * 1.06, 0.38, 0.135);
-          headphones.add(hinge);
-          const hingeCap = createOvalPanel(0.031, 0.035, 0.012, 0.006, materials.hardware);
-          hingeCap.position.set(side * 1.06, 0.38, 0.198);
-          headphones.add(hingeCap);
-          headphones.add(createEarCup(side));
-        }
-
         stage.dataset.state = "ready";
+
         function resize() {
           const bounds = stage.getBoundingClientRect();
           if (!bounds.width || !bounds.height) return;
@@ -946,14 +611,12 @@
           renderer.render(scene, camera);
         }
 
-        const resizeObserver = new ResizeObserver(resize);
+        resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(stage);
         window.addEventListener("resize", resize);
         resize();
 
-        let frameId = 0;
         let animationStart = 0;
-        const initialYaw = -0.62;
         function renderFrame(time) {
           const seconds = (time - animationStart) / 1000;
           turntable.rotation.y = initialYaw - seconds * (Math.PI * 2 / 22);
@@ -963,7 +626,7 @@
           frameId = requestAnimationFrame(renderFrame);
         }
 
-        function updateMotionPreference() {
+        updateMotionPreference = function () {
           cancelAnimationFrame(frameId);
           if (reducedMotion.matches) {
             turntable.rotation.set(0, initialYaw, 0);
@@ -973,11 +636,10 @@
           }
           animationStart = performance.now();
           frameId = requestAnimationFrame(renderFrame);
-        }
+        };
 
         reducedMotion.addEventListener("change", updateMotionPreference);
         updateMotionPreference();
-
         window.addEventListener("pagehide", () => {
           cancelAnimationFrame(frameId);
           resizeObserver.disconnect();
@@ -985,11 +647,12 @@
           window.removeEventListener("resize", resize);
           renderer.dispose();
           environmentMap.dispose();
-          leatherGrain.dispose();
-          capTexture.dispose();
         }, { once: true });
       } catch (error) {
-        console.error("Unable to initialize the Three.js headphone preview.", error);
+        console.error("Unable to load the Three.js headphone model.", error);
+        if (renderer) renderer.dispose();
+        if (environmentMap) environmentMap.dispose();
+        if (resizeObserver) resizeObserver.disconnect();
         stage.dataset.state = "error";
         status.hidden = false;
       }

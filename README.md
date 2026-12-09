@@ -41,6 +41,8 @@ your-repo-name/
 ├── profile.html        # User account dashboard (My Orders, My Volts, My Reviews)
 ├── support.html        # End-to-end order tracking & customer support tickets
 ├── data.js             # Product catalog dataset (30 items across 6 categories)
+├── assets/
+│   └── headphones.glb # Hero headphone model
 ├── DIAGRAMS.md         # Use-Case, Sequence, State Machine, Activity & Class diagrams
 └── README.md           # Project documentation
 ``` 
@@ -55,9 +57,7 @@ git clone [https://github.com/](https://github.com/)<https://coded-vj.github.io/
 ```text
 cd <electros>
 ```
-3.Launch the application in your browser:
-Double-click index.html to open it directly in any web browser, or
-Open the folder in VS Code and click Go Live 
+3. Serve the project over HTTP and open it in your browser. For example, use the VS Code Live Server extension or run `python -m http.server 8000` from the project directory, then visit `http://localhost:8000`. The hero's GLB model is fetched at runtime, so opening `index.html` directly as a `file://` URL will not load it.
 
 ## Important Notes
 This is an academic project developed as part of the Software Development Fundamentals (SDF) course.
