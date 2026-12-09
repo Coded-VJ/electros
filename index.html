@@ -98,25 +98,24 @@
       content: "";
       pointer-events: none;
     }
-    .hero-headphone-rotator {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      animation: hero-headphone-y-spin 14s linear infinite;
-    }
-    .hero-headphone-photo {
+    .hero-headphone-canvas {
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 18px 24px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(0,240,255,.16));
+      outline: none;
     }
-    .hero-headphone-stage:hover .hero-headphone-rotator { animation-play-state: paused; }
-    @keyframes hero-headphone-y-spin {
-      from { transform: perspective(1000px) rotateY(0deg); }
-      to { transform: perspective(1000px) rotateY(360deg); }
+    .hero-model-status {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      display: none;
+      color: #DFD0B8;
+      font-size: 11px;
+      text-align: center;
+      text-shadow: 0 1px 5px #090d12;
     }
+    .hero-headphone-stage[data-state="error"] .hero-model-status { display: block; }
     .hero-lightning-overlay {
       position: absolute;
       z-index: 3;
@@ -187,7 +186,6 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       .search-electricity { display: none; }
-      .hero-headphone-rotator { animation: none !important; }
       .hero-lightning-path { display: none; }
     }
     @media (max-width: 639px) {
@@ -292,10 +290,9 @@
           <path class="hero-lightning-path hero-bolt-cyan" stroke-width="2" d="m390 242-20 46h20l-32 62"/>
           <path class="hero-lightning-path hero-bolt-amber" stroke-width="2.2" d="m820 236-21 49h22l-34 65"/>
         </svg>
-        <div id="hero-headphone-stage" class="hero-headphone-stage" role="img" aria-label="Real over-ear headphones shown in the hero">
-          <div class="hero-headphone-rotator">
-            <img class="hero-headphone-photo" src="assets/hero-headphones.png" alt="" aria-hidden="true">
-          </div>
+        <div id="hero-headphone-stage" class="hero-headphone-stage" role="img" aria-label="Three-dimensional taupe over-ear headphones rotating in the hero">
+          <canvas id="hero-headphone-canvas" class="hero-headphone-canvas" aria-hidden="true"></canvas>
+          <p id="hero-model-status" class="hero-model-status" role="status">The 3D headphone preview is unavailable in this browser.</p>
         </div>
         <div class="hero-content">
           <div class="hero-product-copy">
@@ -495,6 +492,291 @@
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[80] -translate-x-1/2 translate-y-3 rounded-xl border border-white/10 bg-panel px-5 py-3 text-[12px] font-semibold text-white opacity-0 shadow-2xl transition-all" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script type="module">
+    const stage = document.getElementById("hero-headphone-stage");
+    const canvas = document.getElementById("hero-headphone-canvas");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    try {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js");
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+      camera.position.set(0, 0.14, 7.3);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.95;
+
+      scene.add(new THREE.HemisphereLight(0xfff5f0, 0x29232a, 1.45));
+      const keyLight = new THREE.DirectionalLight(0xffeee0, 2.3);
+      keyLight.position.set(-3.5, 4, 5);
+      scene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xd7e9ff, 0.9);
+      fillLight.position.set(3.5, 1.5, 3);
+      scene.add(fillLight);
+      const cyanRim = new THREE.PointLight(0x00d9ff, 8, 7);
+      cyanRim.position.set(-2.8, 0.4, -1.1);
+      scene.add(cyanRim);
+      const warmRim = new THREE.PointLight(0xffd9bb, 9, 8);
+      warmRim.position.set(3, 2, 1.4);
+      scene.add(warmRim);
+
+      const headphones = new THREE.Group();
+      scene.add(headphones);
+
+      const materials = {
+        shell: new THREE.MeshPhysicalMaterial({
+          color: 0x998b8f, roughness: 0.48, metalness: 0.04,
+          clearcoat: 0.24, clearcoatRoughness: 0.38
+        }),
+        band: new THREE.MeshPhysicalMaterial({
+          color: 0xa99b9f, roughness: 0.52, metalness: 0.03,
+          clearcoat: 0.18, clearcoatRoughness: 0.42
+        }),
+        cushion: new THREE.MeshPhysicalMaterial({
+          color: 0x74696d, roughness: 0.88, metalness: 0,
+          sheen: 0.65, sheenColor: 0xbaaeb1
+        }),
+        inner: new THREE.MeshStandardMaterial({ color: 0x302a2d, roughness: 0.96 }),
+        seam: new THREE.MeshStandardMaterial({ color: 0x877b7f, roughness: 0.68 }),
+        accent: new THREE.MeshStandardMaterial({
+          color: 0x75dce8, emissive: 0x087d91, emissiveIntensity: 0.45,
+          roughness: 0.42, metalness: 0.12
+        })
+      };
+
+      const addMesh = (parent, geometry, material, position, scale) => {
+        const mesh = new THREE.Mesh(geometry, material);
+        if (position) mesh.position.set(...position);
+        if (scale) mesh.scale.set(...scale);
+        parent.add(mesh);
+        return mesh;
+      };
+      const addTube = (parent, points, radius, material, tubularSegments) => {
+        const curve = new THREE.CatmullRomCurve3(
+          points.map((point) => new THREE.Vector3(...point))
+        );
+        return addMesh(
+          parent,
+          new THREE.TubeGeometry(curve, tubularSegments || 72, radius, 16, false),
+          material
+        );
+      };
+      const roundedShape = (width, height, radius) => {
+        const left = -width / 2;
+        const right = width / 2;
+        const bottom = -height / 2;
+        const top = height / 2;
+        const shape = new THREE.Shape();
+        shape.moveTo(left + radius, bottom);
+        shape.lineTo(right - radius, bottom);
+        shape.quadraticCurveTo(right, bottom, right, bottom + radius);
+        shape.lineTo(right, top - radius);
+        shape.quadraticCurveTo(right, top, right - radius, top);
+        shape.lineTo(left + radius, top);
+        shape.quadraticCurveTo(left, top, left, top - radius);
+        shape.lineTo(left, bottom + radius);
+        shape.quadraticCurveTo(left, bottom, left + radius, bottom);
+        return shape;
+      };
+      const boltShape = new THREE.Shape();
+      boltShape.moveTo(-0.055, 0.15);
+      boltShape.lineTo(0.035, 0.02);
+      boltShape.lineTo(-0.005, 0.02);
+      boltShape.lineTo(0.055, -0.15);
+      boltShape.lineTo(-0.065, -0.005);
+      boltShape.lineTo(-0.015, -0.005);
+      boltShape.closePath();
+
+      const bandPoints = [
+        [-1.02, -0.02, 0], [-1.01, 0.62, 0], [-0.82, 1.22, 0],
+        [-0.43, 1.57, 0], [0, 1.66, 0], [0.43, 1.57, 0],
+        [0.82, 1.22, 0], [1.01, 0.62, 0], [1.02, -0.02, 0]
+      ];
+      addTube(headphones, bandPoints, 0.15, materials.band);
+      addTube(
+        headphones,
+        bandPoints.map(([x, y, z]) => [x * 0.97, y - 0.115, z + 0.015]),
+        0.075,
+        materials.cushion
+      );
+      addTube(
+        headphones,
+        bandPoints.map(([x, y, z]) => [x, y + 0.025, z + 0.115]),
+        0.012,
+        materials.seam
+      );
+
+      const cupShape = roundedShape(0.78, 1.04, 0.27);
+      const cupGeometry = new THREE.ExtrudeGeometry(cupShape, {
+        depth: 0.34,
+        bevelEnabled: true,
+        bevelSegments: 5,
+        steps: 1,
+        bevelSize: 0.07,
+        bevelThickness: 0.065,
+        curveSegments: 16
+      });
+      const plateGeometry = new THREE.ExtrudeGeometry(roundedShape(0.63, 0.84, 0.23), {
+        depth: 0.025,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.025,
+        bevelThickness: 0.025,
+        curveSegments: 16
+      });
+      const detailBolt = new THREE.ExtrudeGeometry(boltShape, {
+        depth: 0.012,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.008,
+        bevelThickness: 0.006
+      });
+
+      for (const side of [-1, 1]) {
+        const hinge = new THREE.Group();
+        hinge.position.set(side * 0.93, -0.44, 0);
+        hinge.rotation.y = side < 0 ? 0.13 : -0.13;
+        headphones.add(hinge);
+
+        const yokeMaterial = materials.shell;
+        addMesh(
+          hinge,
+          new THREE.ExtrudeGeometry(roundedShape(0.22, 0.94, 0.095), {
+            depth: 0.11, bevelEnabled: true, bevelSegments: 3,
+            steps: 1, bevelSize: 0.035, bevelThickness: 0.035
+          }),
+          yokeMaterial,
+          [side * 0.31, 0.61, -0.08]
+        );
+        addMesh(
+          hinge,
+          new THREE.CylinderGeometry(0.09, 0.09, 0.12, 32),
+          materials.seam,
+          [side * 0.1, 0.12, 0.04],
+          [1, 1, 0.7]
+        );
+
+        const cup = new THREE.Group();
+        cup.position.set(0, -0.12, 0.02);
+        hinge.add(cup);
+
+        addMesh(cup, cupGeometry, materials.shell, [0, -0.52, -0.12]);
+        addMesh(cup, plateGeometry, materials.band, [0, -0.52, 0.245]);
+
+        const rim = addMesh(
+          cup,
+          new THREE.TorusGeometry(0.315, 0.026, 16, 72),
+          materials.seam,
+          [0, -0.52, 0.295]
+        );
+        rim.scale.set(1, 1.31, 1);
+        const cushion = addMesh(
+          cup,
+          new THREE.TorusGeometry(0.265, 0.075, 24, 72),
+          materials.cushion,
+          [0, -0.52, 0.29]
+        );
+        cushion.scale.set(1, 1.37, 1);
+        const cushionStitching = addMesh(
+          cup,
+          new THREE.TorusGeometry(0.265, 0.008, 8, 72),
+          materials.seam,
+          [0, -0.52, 0.367]
+        );
+        cushionStitching.scale.set(1, 1.37, 1);
+        addMesh(
+          cup,
+          new THREE.CircleGeometry(0.245, 48),
+          materials.inner,
+          [0, -0.52, 0.32],
+          [1, 1.35, 1]
+        );
+        addMesh(
+          cup,
+          new THREE.CircleGeometry(0.18, 48),
+          materials.cushion,
+          [0, -0.52, 0.326],
+          [1, 1.32, 1]
+        );
+        addMesh(
+          cup,
+          detailBolt,
+          materials.accent,
+          [-0.055, -0.58, 0.35],
+          [0.6, 0.6, 0.6]
+        );
+        const rearPlate = addMesh(
+          cup,
+          plateGeometry,
+          materials.shell,
+          [0, -0.52, -0.18]
+        );
+        rearPlate.rotation.y = Math.PI;
+        const rearBezel = addMesh(
+          cup,
+          new THREE.TorusGeometry(0.255, 0.012, 10, 64),
+          materials.seam,
+          [0, -0.52, -0.22]
+        );
+        rearBezel.scale.set(1, 1.32, 1);
+        const rearMark = addMesh(
+          cup,
+          detailBolt,
+          materials.seam,
+          [-0.055, -0.58, -0.245],
+          [0.48, 0.48, 0.48]
+        );
+        rearMark.rotation.y = Math.PI;
+      }
+
+      const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.9, 48),
+        new THREE.MeshBasicMaterial({
+          color: 0x00bcd4, transparent: true, opacity: 0.045, depthWrite: false
+        })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(0, -1.28, -0.3);
+      shadow.scale.set(1.35, 0.38, 1);
+      headphones.add(shadow);
+
+      const resize = () => {
+        const bounds = stage.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        renderer.setSize(bounds.width, bounds.height, false);
+        camera.aspect = bounds.width / bounds.height;
+        camera.updateProjectionMatrix();
+      };
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(stage);
+      resize();
+
+      let hovered = false;
+      let previousTime = 0;
+      stage.addEventListener("pointerenter", () => { hovered = true; });
+      stage.addEventListener("pointerleave", () => { hovered = false; });
+      const animate = (time) => {
+        requestAnimationFrame(animate);
+        const delta = Math.min((time - previousTime) / 1000 || 0, 0.05);
+        previousTime = time;
+        if (!hovered && !reducedMotion.matches) {
+          headphones.rotation.y -= delta * (Math.PI * 2 / 14);
+        }
+        renderer.render(scene, camera);
+      };
+      requestAnimationFrame(animate);
+    } catch (error) {
+      console.error("Unable to initialize the Three.js headphone preview.", error);
+      stage.dataset.state = "error";
+      document.getElementById("hero-model-status").textContent =
+        "The 3D headphone preview could not load.";
+    }
+  </script>
   <script>
     const grid = document.getElementById("product-grid");
     const emptyState = document.getElementById("empty-state");
