@@ -37,8 +37,8 @@
       overflow: hidden;
       border: 1px solid rgba(223,208,184,.28);
       background:
-        radial-gradient(ellipse at 50% 48%, rgba(232,216,181,.07), transparent 42%),
-        radial-gradient(ellipse at 50% 50%, rgba(0,240,255,.08), transparent 62%),
+        radial-gradient(ellipse at 50% 48%, rgba(232,216,181,.055), transparent 42%),
+        radial-gradient(ellipse at 50% 50%, rgba(0,240,255,.035), transparent 62%),
         #171d25;
       box-shadow: inset 0 0 80px rgba(0,240,255,.035), 0 28px 80px rgba(0,0,0,.22);
     }
@@ -88,34 +88,28 @@
       transform: translateX(-50%);
       pointer-events: auto;
     }
-    .hero-headphone-stage::before {
-      position: absolute;
-      z-index: -1;
-      inset: 12% 2% 5%;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(223,208,184,.16), rgba(0,240,255,.08) 42%, transparent 72%);
-      filter: blur(18px);
-      content: "";
-      pointer-events: none;
-    }
     .hero-headphone-rotator {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      animation: hero-headphone-y-spin 14s linear infinite;
+      position: absolute;
+      z-index: 1;
+      inset: 0;
     }
     .hero-headphone-photo {
+      --hero-headphone-scale: 1.35;
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 18px 24px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(0,240,255,.16));
+      filter: brightness(1.12) contrast(1.08) drop-shadow(0 20px 28px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(223,208,184,.12));
+      backface-visibility: visible;
+      transform-style: preserve-3d;
+      animation: hero-headphone-y-spin 22s linear infinite;
     }
-    .hero-headphone-stage:hover .hero-headphone-rotator { animation-play-state: paused; }
+    .hero-headphone-stage:hover .hero-headphone-photo { animation-play-state: paused; }
     @keyframes hero-headphone-y-spin {
-      from { transform: perspective(1000px) rotateY(0deg); }
-      to { transform: perspective(1000px) rotateY(360deg); }
+      from { transform: perspective(1100px) rotateY(0deg) scale(var(--hero-headphone-scale)); }
+      to { transform: perspective(1100px) rotateY(-360deg) scale(var(--hero-headphone-scale)); }
     }
     .hero-lightning-overlay {
       position: absolute;
@@ -160,8 +154,7 @@
     }
     .hero-product-copy { max-width: 430px; }
     .hero-actions { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
-    .product-image { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
-    .product-card:hover .product-image { transform: scale(1.055); }
+    .product-image { display: block; }
     .drawer-surface { transition: transform .3s cubic-bezier(.2,.7,.2,1); }
     .wishlist-active { color: #FACC15; border-color: rgba(250,204,21,.48); background: rgba(250,204,21,.1); }
     .volted-icon { filter: drop-shadow(0 0 4px rgba(250,204,21,.72)); }
@@ -187,11 +180,12 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       .search-electricity { display: none; }
-      .hero-headphone-rotator { animation: none !important; }
       .hero-lightning-path { display: none; }
+      .hero-headphone-photo { animation: none; transform: perspective(1100px) rotateY(-12deg) scale(var(--hero-headphone-scale)); }
     }
     @media (max-width: 639px) {
       .landing-hero { min-height: 650px; }
+      .hero-headphone-photo { --hero-headphone-scale: 1.18; }
       .hero-wordmark { right: 4px; left: 4px; }
       .hero-wordmark-solid { top: 11%; font-size: clamp(3.15rem, 15vw, 5.2rem); }
       .hero-wordmark-outline { top: 28%; font-size: clamp(3rem, 13.5vw, 4.8rem); }
@@ -292,9 +286,9 @@
           <path class="hero-lightning-path hero-bolt-cyan" stroke-width="2" d="m390 242-20 46h20l-32 62"/>
           <path class="hero-lightning-path hero-bolt-amber" stroke-width="2.2" d="m820 236-21 49h22l-34 65"/>
         </svg>
-        <div id="hero-headphone-stage" class="hero-headphone-stage" role="img" aria-label="Real over-ear headphones shown in the hero">
-          <div class="hero-headphone-rotator">
-            <img class="hero-headphone-photo" src="assets/hero-headphones.png" alt="" aria-hidden="true">
+        <div id="hero-headphone-stage" class="hero-headphone-stage" role="img" aria-label="Luxury over-ear headphones rotating in the hero">
+          <div class="hero-headphone-rotator" aria-hidden="true">
+            <img class="hero-headphone-photo" src="assets/hero-studio-headphones.png" alt="">
           </div>
         </div>
         <div class="hero-content">
@@ -348,7 +342,7 @@
     <button class="quick-view-backdrop absolute inset-0 h-full w-full cursor-default" type="button" aria-label="Close quick view"></button>
     <section class="relative z-10 grid max-h-[92vh] w-full max-w-[780px] overflow-y-auto rounded-[24px] border border-sand/15 bg-ink shadow-2xl sm:grid-cols-2" role="dialog" aria-modal="true" aria-labelledby="quick-view-name">
       <div class="relative min-h-[250px] bg-panel sm:min-h-[420px]">
-        <img id="quick-view-image" class="absolute inset-0 h-full w-full object-cover" alt="" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.onerror=null;this.src=PRODUCT_IMAGE_FALLBACK}">
+        <img id="quick-view-image" class="absolute inset-0 h-full w-full object-cover" alt="">
         <span id="quick-view-badge" class="absolute left-4 top-4 rounded-full border border-white/10 bg-ink/80 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.12em] text-sand"></span>
       </div>
       <div class="flex flex-col p-6 sm:p-8">
@@ -495,6 +489,7 @@
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[80] -translate-x-1/2 translate-y-3 rounded-xl border border-white/10 bg-panel px-5 py-3 text-[12px] font-semibold text-white opacity-0 shadow-2xl transition-all" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+
   <script>
     const grid = document.getElementById("product-grid");
     const emptyState = document.getElementById("empty-state");
@@ -576,7 +571,6 @@
     }
 
     function setProductImage(imageElement, product, colorName) {
-      imageElement.dataset.fallback = product.image;
       imageElement.src = imageForColor(product, colorName);
       imageElement.alt = product.name;
     }
@@ -599,15 +593,15 @@
       });
 
       grid.innerHTML = visibleProducts.map((product) => `
-        <article class="product-card group min-w-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sand" data-product="${product.name}" tabindex="0" aria-label="Open quick view for ${product.name}">
-          <div class="relative mb-3 aspect-[.93] overflow-hidden rounded-2xl bg-panel sm:mb-4 sm:rounded-[20px]">
-            <img class="product-image h-full w-full object-cover" src="${imageForColor(product, selectedColors[product.id] || product.colors[0].name)}" data-fallback="${product.image}" alt="${product.name}" loading="lazy" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.onerror=null;this.src=PRODUCT_IMAGE_FALLBACK}">
+        <article class="product-card min-w-0 cursor-pointer rounded-[20px] border border-white/[.06] bg-white/[.02] p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sand sm:rounded-[24px] sm:p-3.5" data-product="${product.name}" tabindex="0" aria-label="Open quick view for ${product.name}">
+          <div class="relative mb-3 aspect-[.93] overflow-hidden rounded-2xl bg-[#ddd8ce] sm:mb-4 sm:rounded-[20px]">
+            <img class="product-image h-full w-full object-cover" src="${imageForColor(product, selectedColors[product.id] || product.colors[0].name)}" alt="${product.name}" loading="lazy">
             <span class="absolute left-2.5 top-2.5 rounded-full border border-white/10 bg-ink/75 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[.12em] text-white/75 backdrop-blur sm:left-3.5 sm:top-3.5 sm:text-[9px]">${product.badge}</span>
             <button type="button" class="wishlist-toggle absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-ink/75 text-sand/80 backdrop-blur transition hover:text-[#FACC15] sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9 ${wishlistIds.includes(product.id) ? "wishlist-active" : ""}" data-product-id="${product.id}" data-product-name="${product.name}" aria-label="${wishlistIds.includes(product.id) ? "Volted" : "Save to Volts"} ${product.name}" title="${wishlistIds.includes(product.id) ? "Volted" : "Save to Volts"}" aria-pressed="${wishlistIds.includes(product.id)}">
               <svg viewBox="0 0 24 24" class="volt-icon h-[17px] w-[17px] ${wishlistIds.includes(product.id) ? "volted-icon" : ""}" fill="none" aria-hidden="true"><path d="M13.2 2.8 5.7 13h5.1l-.5 8.2L18.3 11h-5.2l.1-8.2Z" fill="${wishlistIds.includes(product.id) ? "#FACC15" : "none"}" stroke="${wishlistIds.includes(product.id) ? "#FACC15" : "currentColor"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5">${stockBadge(product)}</div>
-            <button type="button" class="add-to-cart absolute bottom-2.5 right-2.5 grid h-9 w-9 place-items-center rounded-xl bg-sand text-ink shadow-lg transition hover:scale-105 hover:bg-[#e8dcc5] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100 sm:bottom-3.5 sm:right-3.5 sm:h-10 sm:w-10" data-product="${product.name}" aria-label="Add ${product.name} to cart" ${product.stockCount === 0 ? "disabled" : ""}>
+            <button type="button" class="add-to-cart absolute bottom-2.5 right-2.5 grid h-9 w-9 place-items-center rounded-xl bg-sand text-ink shadow-lg hover:bg-[#e8dcc5] disabled:cursor-not-allowed disabled:opacity-45 sm:bottom-3.5 sm:right-3.5 sm:h-10 sm:w-10" data-product="${product.name}" aria-label="Add ${product.name} to cart" ${product.stockCount === 0 ? "disabled" : ""}>
               <svg viewBox="0 0 20 20" class="h-[17px] w-[17px]" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </button>
           </div>
@@ -1002,7 +996,7 @@
         subtotalPaise += lineTotalPaise;
         return `
           <article class="flex gap-3 border-b border-white/10 py-4">
-            <img class="h-[82px] w-[82px] shrink-0 rounded-xl bg-panel object-cover" src="${item.image || product.image}" data-fallback="${product.image}" alt="${product.name}" loading="lazy" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.onerror=null;this.src=PRODUCT_IMAGE_FALLBACK}">
+            <img class="h-[82px] w-[82px] shrink-0 rounded-xl bg-panel object-cover" src="${imageForColor(product, item.color)}" alt="${product.name}" loading="lazy">
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -1164,7 +1158,7 @@
       const rows = [
         row("Image", comparedProducts.map((product) => {
           const color = selectedColors[product.id] || product.colors[0].name;
-          return `<img class="h-28 w-full rounded-xl bg-panel object-cover" src="${imageForColor(product, color)}" data-fallback="${product.image}" alt="${product.name} — ${color}" loading="lazy" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.onerror=null;this.src=PRODUCT_IMAGE_FALLBACK}">`;
+          return `<img class="h-28 w-full rounded-xl bg-panel object-cover" src="${imageForColor(product, color)}" alt="${product.name} — ${color}" loading="lazy">`;
         })),
         row("Price", comparedProducts.map((product) => `<span class="text-[14px] font-extrabold text-sand">${formatPrice(product.price)}</span>`)),
         row("Stock status", comparedProducts.map((product) => stockBadge(product))),

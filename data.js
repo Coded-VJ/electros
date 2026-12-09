@@ -1,138 +1,41 @@
-const PRODUCT_IMAGE_FALLBACK = "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=88";
-
-const productImage = (id, name, category, colorName, color) => {
-  const seed = Array.from(id).reduce((value, character) => (value * 31 + character.charCodeAt(0)) % 360, 0);
-  const label = name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const colorLabel = colorName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const darkProduct = color.toLowerCase() === "#111827";
-  const body = darkProduct ? "#303741" : color;
-  const trim = darkProduct ? "#7f8996" : "#c5ced8";
-  let illustration;
-
-  if (category === "Smartwatches") {
-    illustration = `
-      <rect x="282" y="106" width="76" height="428" rx="36" fill="${body}" stroke="${trim}" stroke-width="8"/>
-      <rect x="239" y="205" width="162" height="230" rx="43" fill="${trim}"/>
-      <rect x="253" y="219" width="134" height="202" rx="32" fill="#111923"/>
-      <circle cx="320" cy="320" r="${53 + seed % 13}" fill="none" stroke="hsl(${seed} 68% 64%)" stroke-width="12"/>
-      <path d="M320 276v48l34 19" fill="none" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
-      <circle cx="320" cy="324" r="7" fill="#f8fafc"/>
-      <circle cx="408" cy="270" r="8" fill="${body}"/>
-    `;
-  } else if (category === "Earbuds") {
-    illustration = `
-      <rect x="176" y="304" width="288" height="182" rx="75" fill="${body}" stroke="${trim}" stroke-width="8"/>
-      <path d="M184 355q136 76 272 0" fill="none" stroke="${trim}" stroke-width="7"/>
-      <path d="M242 238a46 46 0 0 1 92 0v92h-54a38 38 0 0 1-38-38z" fill="${body}" stroke="${trim}" stroke-width="8"/>
-      <path d="M306 330v36" stroke="${trim}" stroke-width="14" stroke-linecap="round"/>
-      <path d="M342 238a46 46 0 0 1 92 0v54a38 38 0 0 1-38 38h-54z" fill="${body}" stroke="${trim}" stroke-width="8"/>
-      <path d="M388 330v36" stroke="${trim}" stroke-width="14" stroke-linecap="round"/>
-      <circle cx="${230 + seed % 180}" cy="395" r="9" fill="hsl(${seed} 68% 64%)"/>
-    `;
-  } else if (category === "Headphones") {
-    illustration = `
-      <path d="M190 348v-48a130 130 0 0 1 260 0v48" fill="none" stroke="${body}" stroke-width="42" stroke-linecap="round"/>
-      <path d="M190 348v-48a130 130 0 0 1 260 0v48" fill="none" stroke="${trim}" stroke-width="8" stroke-linecap="round"/>
-      <rect x="154" y="318" width="102" height="190" rx="42" fill="${body}" stroke="${trim}" stroke-width="9"/>
-      <rect x="384" y="318" width="102" height="190" rx="42" fill="${body}" stroke="${trim}" stroke-width="9"/>
-      <rect x="177" y="344" width="57" height="138" rx="28" fill="#151a20"/>
-      <rect x="407" y="344" width="57" height="138" rx="28" fill="#151a20"/>
-      <path d="M${205 + seed % 12} 364v96M${435 - seed % 12} 364v96" stroke="hsl(${seed} 68% 64%)" stroke-width="7" stroke-linecap="round"/>
-    `;
-  } else if (category === "Monitors") {
-    illustration = `
-      <rect x="112" y="142" width="416" height="294" rx="24" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <rect x="132" y="162" width="376" height="254" rx="12" fill="#101820"/>
-      <path d="M152 360q68-${30 + seed % 36} 136-4t136-${34 + seed % 28}v48H152z" fill="hsl(${seed} 65% 48%)" opacity=".8"/>
-      <path d="M152 386q92-${20 + seed % 20} 184 4t172-${28 + seed % 20}v26H152z" fill="hsl(${(seed + 82) % 360} 70% 66%)" opacity=".85"/>
-      <path d="M288 438v72h64v-72M250 512h140" fill="none" stroke="${trim}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${180 + seed % 280}" cy="220" r="18" fill="hsl(${seed} 70% 70%)" opacity=".8"/>
-    `;
-  } else if (category === "Laptop Accessories" && name.toLowerCase().includes("mouse")) {
-    illustration = `
-      <path d="M320 150c-91 0-142 66-142 168v92c0 81 62 132 142 132s142-51 142-132v-92c0-102-51-168-142-168z" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <path d="M320 160v144M178 306h284" fill="none" stroke="${trim}" stroke-width="8"/>
-      <rect x="298" y="202" width="44" height="62" rx="20" fill="hsl(${seed} 68% 64%)"/>
-      <path d="M${250 + seed % 40} 374v110" stroke="${trim}" stroke-width="5" stroke-linecap="round"/>
-    `;
-  } else if (category === "Laptop Accessories" && name.toLowerCase().includes("stand")) {
-    illustration = `
-      <path d="M150 225h340l-40 42H190z" fill="${body}" stroke="${trim}" stroke-width="8" stroke-linejoin="round"/>
-      <path d="M205 275h230l65 230H150z" fill="${body}" stroke="${trim}" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M270 304h100l-34 154h-32z" fill="#151a20"/>
-      <path d="M155 514h330" stroke="${trim}" stroke-width="18" stroke-linecap="round"/>
-      <circle cx="${220 + seed % 190}" cy="251" r="8" fill="hsl(${seed} 68% 64%)"/>
-    `;
-  } else if (category === "Laptop Accessories" && name.toLowerCase().includes("dock")) {
-    illustration = `
-      <path d="M176 248h288q30 0 30 30v142q0 30-30 30H176q-30 0-30-30V278q0-30 30-30z" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <path d="M190 293h74v110h-74zM287 293h64v110h-64zM374 293h92v110h-92z" fill="#151a20" stroke="${trim}" stroke-width="5"/>
-      <circle cx="201" cy="342" r="9" fill="hsl(${seed} 68% 64%)"/>
-      <path d="M222 458v52m196-52v52M194 512h252" stroke="${trim}" stroke-width="12" stroke-linecap="round"/>
-    `;
-  } else if (category === "Laptop Accessories") {
-    illustration = `
-      <rect x="108" y="226" width="424" height="246" rx="24" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <rect x="126" y="244" width="388" height="186" rx="14" fill="#222a33"/>
-      ${Array.from({ length: 5 }, (_, row) => Array.from({ length: 13 }, (_, column) => {
-        const x = 145 + column * 27;
-        const y = 262 + row * 30;
-        const keyColor = (row * 13 + column + seed) % 7 === 0 ? `hsl(${seed} 68% 64%)` : "#727d89";
-        return `<rect x="${x}" y="${y}" width="20" height="19" rx="4" fill="${keyColor}"/>`;
-      }).join("")).join("")}
-      <rect x="246" y="443" width="148" height="12" rx="6" fill="${trim}"/>
-    `;
-  } else if (category === "Mobile Accessories" && name.toLowerCase().includes("cable")) {
-    illustration = `
-      <path d="M190 370c0-102 260-102 260 0v77c0 48-40 87-88 87h-84c-48 0-88-39-88-87z" fill="none" stroke="${body}" stroke-width="32"/>
-      <path d="M190 370c0-102 260-102 260 0v77c0 48-40 87-88 87h-84c-48 0-88-39-88-87z" fill="none" stroke="${trim}" stroke-width="5"/>
-      <path d="M190 370v-62h-38v-35h70v97M450 370v-62h38v-35h-70v97" fill="none" stroke="${trim}" stroke-width="12" stroke-linejoin="round"/>
-      <circle cx="320" cy="434" r="${28 + seed % 10}" fill="hsl(${seed} 68% 64%)"/>
-    `;
-  } else if (category === "Mobile Accessories" && name.toLowerCase().includes("glass")) {
-    illustration = `
-      <rect x="175" y="130" width="178" height="378" rx="28" fill="${body}" stroke="${trim}" stroke-width="8"/>
-      <rect x="287" y="164" width="178" height="378" rx="28" fill="#d9e3ed" fill-opacity=".12" stroke="hsl(${seed} 68% 72%)" stroke-width="8"/>
-      <path d="M310 196l132 286M340 184l112 242" stroke="#ffffff" stroke-opacity=".42" stroke-width="8"/>
-      <circle cx="264" cy="488" r="8" fill="hsl(${seed} 68% 64%)"/>
-    `;
-  } else if (category === "Mobile Accessories" && name.toLowerCase().includes("cable") === false && name.toLowerCase().includes("wireless")) {
-    illustration = `
-      <rect x="176" y="228" width="288" height="184" rx="48" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <circle cx="320" cy="320" r="55" fill="none" stroke="hsl(${seed} 68% 64%)" stroke-width="10"/>
-      <circle cx="320" cy="320" r="27" fill="none" stroke="${trim}" stroke-width="7"/>
-      <path d="M320 412v45q0 35 35 35h46" fill="none" stroke="${trim}" stroke-width="12" stroke-linecap="round"/>
-      <path d="M398 478h30v30h-30z" fill="${body}" stroke="${trim}" stroke-width="6"/>
-    `;
-  } else if (category === "Mobile Accessories" && name.toLowerCase().includes("charger")) {
-    illustration = `
-      <rect x="208" y="190" width="224" height="270" rx="48" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <path d="M268 190v-58m104 58v-58" stroke="${trim}" stroke-width="20" stroke-linecap="round"/>
-      <rect x="278" y="268" width="84" height="14" rx="7" fill="hsl(${seed} 68% 64%)"/>
-      <rect x="278" y="310" width="84" height="14" rx="7" fill="${trim}"/>
-      <path d="M280 384h80" stroke="${trim}" stroke-width="12" stroke-linecap="round"/>
-    `;
-  } else {
-    illustration = `
-      <rect x="184" y="196" width="272" height="292" rx="38" fill="${body}" stroke="${trim}" stroke-width="10"/>
-      <rect x="218" y="236" width="204" height="128" rx="20" fill="#151a20"/>
-      <path d="M248 300h144" stroke="hsl(${seed} 68% 64%)" stroke-width="12" stroke-linecap="round"/>
-      <circle cx="320" cy="425" r="16" fill="${trim}"/>
-      <rect x="286" y="456" width="68" height="10" rx="5" fill="hsl(${seed} 68% 64%)"/>
-    `;
-  }
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="${label} in ${colorLabel}">
-    <defs><linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202731"/><stop offset="1" stop-color="#11161d"/></linearGradient><radialGradient id="glow"><stop stop-color="hsl(${seed} 45% 34%)" stop-opacity=".48"/><stop offset="1" stop-color="#11161d" stop-opacity="0"/></radialGradient></defs>
-    <rect width="640" height="640" fill="url(#background)"/><circle cx="${320 + (seed % 31) - 15}" cy="300" r="270" fill="url(#glow)"/>
-    <circle cx="${80 + seed % 480}" cy="100" r="2" fill="#ffffff" opacity=".3"/><circle cx="${100 + (seed * 7) % 450}" cy="540" r="3" fill="hsl(${seed} 68% 72%)" opacity=".5"/>
-    ${illustration}
-    <text x="320" y="590" text-anchor="middle" fill="#f1f3f5" font-family="Arial,sans-serif" font-size="16" letter-spacing="3">${label.toUpperCase()}</text>
-    <text x="320" y="616" text-anchor="middle" fill="#aeb7c2" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">${colorLabel.toUpperCase()} · ${id.toUpperCase()}</text>
-  </svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+const PRODUCT_PHOTO_IDS = {
+  "pulse-pro-watch": "photo-1546868871-7041f2a55e12",
+  "active-fit-2": "photo-1579586337278-3befd40fd17a",
+  "pulse-mini-watch": "photo-1523275335684-37898b6baf30",
+  "trail-mate-gps": "photo-1549482199-bc1ca6f58502",
+  "luna-active": "photo-1617043786394-f977fa12eddf",
+  "aero-buds-max": "photo-1572569511254-d8f925fe2cbb",
+  "aero-buds-lite": "photo-1606741965326-cb990ae01bb2",
+  "studio-buds-pro": "photo-1606220945770-b5b6c2c55bf1",
+  "beat-pods-go": "photo-1590658268037-6bf12165a8df",
+  "aero-buds-neo": "photo-1605464315542-bda3e2f4e605",
+  "studio-one": "photo-1618366712010-f4ae9c647dcb",
+  "studio-go": "photo-1556196148-1fb724238998",
+  "bassline-wireless": "photo-1583394838336-acd977736f90",
+  "cloud-comfort": "photo-1484704849700-f032a568e944",
+  "studio-classic": "photo-1655931546470-7b2e167b5fef",
+  "viewpro-27": "photo-1587831990711-23ca6441447b",
+  "studio-display-24": "photo-1527443224154-c4a3942d3acf",
+  "creator-qhd-32": "photo-1551739440-5dd934d3a94a",
+  "gameedge-24": "photo-1626218174358-7769486c4b79",
+  "viewlite-22": "photo-1619597455322-4fbbd820250a",
+  "keychron-k2": "photo-1541140532154-b024d705b90a",
+  "swift-wireless-mouse": "photo-1527864550417-7fd91fc51a46",
+  "flexbook-stand": "photo-1593642632823-8f785ba67e45",
+  "typepro-wireless": "photo-1511467687858-23d96c32e4ae",
+  "dockmate-7-in-1": "photo-1616578273461-3a99ce422de6",
+  "snapcharge-20k": "photo-1609091839311-d5365f9ff1c5",
+  "arc-usb-c-charger": "photo-1583863788434-e58a36330cf0",
+  "flexi-usb-c-cable": "photo-1492107376256-4026437926cd",
+  "snapmag-wireless": "photo-1633381638729-27f730955c23",
+  "shield-glass-duo": "photo-1664883410931-2edffc8be5e6"
 };
 
+const productPhotoUrl = (id) => {
+  const photoId = PRODUCT_PHOTO_IDS[id];
+  if (!photoId) throw new Error(`Missing product photo for ${id}.`);
+  return `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=900&q=85`;
+};
 const categoryData = [
   {
     category: "Smartwatches",
@@ -260,60 +163,8 @@ const products = categoryData.flatMap(({ category, products: items }) =>
   items.map(([name, description, price, rating, reviews, badge, stockCount, variants, specs]) => {
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const colors = variants.map(([colorName, hex]) => ({ name: colorName, hex }));
-    const realProductPhotos = {
-      "Smartwatches": [
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=88"
-      ],
-      "Earbuds": [
-        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=88"
-      ],
-      "Headphones": [
-        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=900&q=88"
-      ],
-      "Monitors": [
-        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88"
-      ],
-      "Laptop Accessories": [
-        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=88"
-      ],
-      "Mobile Accessories": [
-        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=88",
-        "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=88"
-      ]
-    };
-    const photoList = realProductPhotos[category] || realProductPhotos["Laptop Accessories"];
-    const itemIndex = items.findIndex((item) => item[0] === name);
-    let photo = photoList[itemIndex] || photoList[0];
-    if (photo.startsWith("photo-")) {
-      photo = `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=88`;
-    }
-    const images = Object.fromEntries(colors.map(({ name: colorName, hex }) => [
-      colorName,
-      photo
-    ]));
+    const image = productPhotoUrl(id);
+    const images = Object.fromEntries(colors.map(({ name: colorName }) => [colorName, image]));
     return {
       id,
       name,
